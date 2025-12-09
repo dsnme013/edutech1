@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relations and Functions - Chapter 1</title>
+    <style>
+      body {
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.6;
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3 {
+        margin-top: 24px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 4px;
+      }
+      p {
+        margin: 12px 0;
+      }
+      pre {
+        background: #f8f8f8;
+        padding: 10px;
+        overflow-x: auto;
+      }
+      .example {
+        background: #f0f8ff;
+        padding: 10px;
+        border-left: 4px solid #007acc;
+        margin: 16px 0;
+      }
+      .exercise {
+        background: #fffbea;
+        padding: 10px;
+        border-left: 4px solid #f5a623;
+        margin: 16px 0;
+      }
+      .span-text{
+        color: rgb(37, 144, 144);
+      }
+      .toc {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 8px;
+      max-width: 850px;
+    }
+    .toc h3 {
+      margin-top: 0;
+    }
+    .toc ul {
+      list-style: none;
+      padding: 0;
+    }
+    .toc li {
+      margin: 5px 0;
+    }
+    .toc a {
+      text-decoration: none;
+      color: #007bff;
+    }
+    .toc a:hover {
+      text-decoration: underline;
+    }
+    section {
+      margin: 50px 0;
+      padding: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Chapter 2 – INVERSE TRIGONOMETRIC FUNCTIONS</h1>
+
+    <blockquote>
+      “Mathematics, in general, is fundamentally the science of self-evident things. — FELIX KLEIN
+    </blockquote>
+    <div class="toc">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="#intro">2.1 Introduction</a></li>
+      <li><a href="#topic1">2.2 Basic Concepts</a></li>
+      <li><a href="#topic2">2.3 Properties of Inverse Trigonometric Functions</a></li>
+      <li><a href="#conclusion">Summary</a></li>
+    </ul>
+  </div>
+<h2 id="intro">1.1 Introduction</h2>
+    <p>
+      In Chapter 1, we have studied that the inverse of a function f, denoted by f-¹, exists if f is one-one and onto. There are many functions which are not one-one, onto or both and hence we can not talk of their inverses. In Class XI, we studied that trigonometric functions are not one-one and onto over their natural domains and ranges and hence their inverses do not exist. In this chapter, we shall study about the restrictions on domains and ranges of trigonometric functions which ensure the existence of their inverses and observe their behaviour through graphical representations. Besides, some elementary properties will also be discussed.The inverse trigonometric functions play an important role in calculus for they serve to define many integrals. The concepts of inverse trigonometric functions is also used in science and engineering.
+    </p>
+    
+   <h2 id="topic1">1.2 Basic Concepts</h2>
+    <p>In Class XI, we have studied trigonometric functions, which are defined as follows:sine function, i.e., sine : R → [– 1, 1] <br/>cosine function, i.e., cos : R → [– 1, 1]<br/>tangent function, i.e., tan : R – { x : x = (2n + 1) 2 /π , n ∈ Z} → R<br/>cotangent function, i.e., cot : R – { x : x = nπ, n ∈ Z} → R <br/>secant function, i.e., sec : R – { x : x = (2n + 1) 2/ π , n ∈ Z} → R – (– 1, 1)<br/>cosecant function, i.e., cosec : R – { x : x = nπ, n ∈ Z} → R – (– 1, 1)</p>
+    <p>We have also learnt in Chapter 1 that if f : X→Y such that f(x) = y is one-one and
+onto, then we can define a unique function g : Y→X such that g(y) = x, where x ∈ X
+and y = f (x), y ∈ Y. Here, the domain of g = range of f and the range of g = domain
+of f. The function g is called the inverse of f and is denoted by f-¹.Further, g is also one-one and onto and inverse of g is f. Thus, g-¹ = (f-¹)-¹ = f. We also have<br/>
+(f⁻¹ o f ) (x) = f⁻¹ (f (x)) = f⁻¹(y) = x and (f o f⁻¹) (y) = f (f⁻¹(y)) = f(x) = y 
+</p>
+<p>Since the domain of sine function is the set of all real numbers and range is the
+closed interval [–1, 1]. If we restrict its domain to [−π/2,π/2],, then it becomes one-one and onto with range [– 1, 1]. Actually, sine function restricted to any of the intervals [-3π/2, π/2],[-π/2,π/2] ,[π/2,3π/2]etc., is one-one and its range is [–1, 1]. We can, therefore, define the inverse of sine function in each of these intervals. We denote the inverse of sine function by sin-¹ (arc sine function). Thus, sin-¹ is a function whose domain is [– 1, 1] and range could be any of the intervals [-3π/2, π/2],[-π/2,π/2] or [π/2,3π/2] , and so on. Corresponding to each such interval, we get a branch of the function sin-¹. The branch with range[-π/2,π/2] is called the principal value branch, whereas other intervals as range give different branches of sin–1 . When we refer to the function sin–1, we take it as the function whose domain is [–1, 1] and range is [-π/2,π/2] We write sin–1 : [–1, 1] → [-π/2,π/2] From the definition of the inverse functions, it follows that sin (sin–1 x) = x if – 1 ≤ x ≤ 1 and sin–1 (sin x) = x if -π /2 ≤x ≤ π /2. In other words, if y = sin–1 x, then sin y = x. </p>
+    <p><span class="span-text">Remarks </span>We know from Chapter 1, that if y = f(x) is an invertible function, then x = f (y)-¹. Thus, the graph of sin-¹ function can be obtained from the graph of original function by interchanging x and y axes, i.e., if (a, b) is a point on the graph of sine function, then (b, a) becomes the corresponding point on the graph of inverse of sine function. Thus, the graph of the function y = sin-¹ x can be obtained from the graph of y = sin x by interchanging x and y axes. The graphs of y = sin x and y = sin-¹ x are as given in Fig 2.1 (i), (ii), (iii). The dark portion of the graph of y = sin-¹ x represent the principal value branch.</p>
+     <p>(ii) It can be shown that the graph of an inverse function can be obtained from the corresponding graph of original function as a mirror image (i.e., reflection) along the line y = x. This can be visualised by looking the graphs of y = sin x and y = sin⁻¹ x as given in the same axes (Fig 2.1 (iii))</p>
+    <p>Like sine function, the cosine function is a function whose domain is the set of all
+real numbers and range is the set [–1, 1]. If we restrict the domain of cosine function
+to [0, π], then it becomes one-one and onto with range [–1, 1]. Actually, cosine function restricted to any of the intervals [– π, 0], [0,π], [π, 2π] etc., is bijective with range as [–1, 1]. We can, therefore, define the inverse of cosine function in each of these intervals. We denote the inverse of the cosine function by cos-¹ (arc cosine function). Thus, cos-¹ is a function whose domain is [–1, 1] and range could be any of the intervals [–π, 0], [0, π], [π, 2π] etc. Corresponding to each such interval, we get a branch of the function cos-¹. The branch with range [0, π] is called the principal value branch of the function cos . We write<br/>cos-¹ : [–1, 1] → [0, π].</p>
+<p>The graph of the function given by y = cos⁻¹ x can be drawn in the same way as discussed about the graph of y = sin–1 x. The graphs of y = cos x and y = cos–1 x are given in Fig 2.2 (i) and (ii)</p>
+<p>Let us now discuss cosec⁻¹x and sec⁻¹x as follows:</p>
+<p>Since, cosec x = 1/sin x , the domain of the cosec function is the set {x : x ∈ R and x ≠ nπ, n ∈ Z} and the range is the set {y : y ∈ R, y ≥ 1 or y ≤ –1} i.e., the set R – (–1, 1). It means that y = cosec x assumes all real values except –1 < y < 1 and is not defined for integral multiple of π. If we restrict the domain of cosec function to [–π/2, π/2]– {0}, then it becomes one-one and onto with range set R – (– 1, 1).. Actually, cosec function restricted to any of the intervals [–3π/2, –π/2], [–π/2, π/2], [π/2, 3π/2] etc., is one-one and its range is [–1, 1]. We can, therefore, define the inverse of cosec function in each of these intervals. We denote the inverse of cosec function by cosec-¹ (arc cosec function). Thus, cosec-¹ is a function whose domain is [–1, 1] and range could be any of the intervals [–3π/2, –π/2], [–π/2, π/2], [π/2, 3π/2] , and so on. Corresponding to each such interval, we get a branch of the function cosec-¹. The branch with range [–π/2, π/2] is called the principal value branch, whereas other intervals as range give different branches of cosec–1 . When we refer to the function cosec–1, we take it as the function whose domain is [–1, 1] and range is [–π/2, π/2] We write cosec–1 : [–1, 1] → [–π/2, π/2] From the definition of the inverse functions, it follows that cosec (cosec–1 x) = x if – 1 ≤ x ≤ 1 and cosec–1 (cosec x) = x if -π /2 ≤x ≤ π /2. In other words, if y = cosec–1 x, then cosec y = x. </p>
+<p>cosec⁻¹:R-(-1,1)->[-π/2,π/2]-{0}</p>
+<p>The graphs of y = cosec x and y = cosec⁻¹ x are given in Fig 2.3 (i), (ii).</p>
+<p>Also, since sec x = 1/ cos x , the domain of y = sec x is the set R – {x : x = (2n + 1)  π/2 , n ∈ Z} and range is the set R – (–1, 1). It means that sec (secant function) assumes all real values except –1 < y < 1 and is not defined for odd multiples of π/2. If we restrict the domain of secant function to [0, π] – {  π/2 }, then it is one-one and onto with its range as the set R – (–1, 1). Actually, secant function restricted to any of the intervals [–π, 0] – {-π/2},[0,π]-{π/2},[π,2π]-{3π/2} etc., is bijective and its range is R – {–1, 1}. Thus sec–1 can be defined as a function whose domain is R– (–1, 1) and range could be any of the intervals [– π, 0] – {-π/2},[0,π]-{π/2},[π,2π]-{3π/2} etc.Corresponding to each of these intervals, we get different branches of the function sec–1 . The branch with range [0, π] – { π/2 } is called the principal value branch of the function sec-¹ . We thus have</p>
+<p>sec–1 : R – (–1,1) → [0, π] – { π /2}</p>
+<p>The graphs of the functions y = sec x and y = sec⁻¹ x are given in Fig 2.4 (i), (ii).</p>
+<p>Finally, we now discuss tan⁻¹ and cot⁻¹</p>
+<p>We know that the domain of the tan function (tangent function) is the set {x : x ∈ R and x ≠ (2n +1) π/2 , n ∈ Z} and the range is R. It means that tan function is not defined for odd multiples of  π/2 . If we restrict the domain of tangent function to [−π/2, π/2], then it becomes one-one and onto with range R. Actually, tangent function restricted to any of the intervals (-3π/2, -π/2), (-π/2, π/2), (π/2, 3π/2) etc., is one-one and its range is R. We can, therefore, define the inverse of tangent function in each of these intervals. We denote the inverse of tangent function by tan-¹ (arc tangent function). Thus, tan-¹ is a function whose domain is R and range could be any of the intervals [−π/2, π/2], [π/2, 3π/2] etc. Corresponding to each such interval, we get a branch of the function tan-¹. The branch with range [−π/2, π/2] is called the principal value branch, whereas other intervals as range give different branches of tan–1 . When we refer to the function tan–1, we take it as the function whose domain is R and range is [−π/2, π/2] We write tan–1 : R → [−π/2, π/2] From the definition of the inverse functions, it follows that tan (tan–1 x) = x if – ∞ < x < ∞ and tan–1 (tan x) = x if -π /2 <x < π /2. In other words, if y = tan–1 x, then tan y = x. </p>
+  <p>We know that domain of the cot function (cotangent function) is the set {x : x ∈ R and x ≠ nπ, n ∈ Z} and range is R. It means that cotangent function is not defined for integral multiples of π. If we restrict the domain of cotangent function to (0, π), then it is bijective with and its range as R. In fact, cotangent function restricted to any of the intervals (–π, 0), (0, π), (π, 2π) etc., is bijective and its range is R. Thus cot–1 can be defined as a function whose domain is the R and range as any of the intervals (–π, 0), (0, π), (π, 2π) etc. These intervals give different branches of the function cot –1. The function with range (0, π) is called the principal value branch of the function cot² . We thus have</p>
+  <p>cot–1 : R → (0, π)</p>  
+  <p></p>
+  <div class="example">
+      <h3>Example 1</h3>
+      <p>
+        Find the principal value of sin–1(1/√2).
+      </p>
+      <h3>Solution:</h3>
+      <p>Let sin⁻¹(1/√2)= y. Then, sin y = 1/√2. This implies that y = π/4. Thus, the principal value of sin–1(1/√2) is π/4.</p></div>
+<div class="exercise">
+      <h3>Exercise 2.1</h3>
+      <ol>
+        <li>
+          Find the principal values of the following:
+          <p>(i) sin⁻¹(1/2) <br/>
+          (ii) cos⁻¹(1/2) <br/>
+          (iii) tan⁻¹(1) <br/>
+          (iv) cot⁻¹(1) <br/>
+          (v) sec⁻¹(2) <br/>
+          (vi) csc⁻¹(2) <br/>
+          </p>
+        </li>
+        <li>
+          Find the values of the following:
+          <p>(i)tan⁻¹(1) + cos⁻¹(-1/2)+sin⁻¹(1/2)
+             <br/>(ii)cos⁻¹(-1/2)+2sin⁻¹(1/2)<br/>
+             (iii)sin⁻¹(1/2)+cos⁻¹(1/2)+tan⁻¹(1)<br/>
+
+</li></ol>
+    </div>
+
+    <h2 id="topic2">2.3 Properties of Inverse Trigonometric Functions</h2>
+    <p>In this section, we shall prove some important properties of inverse trigonometric functions. It may be mentioned here that these results are valid within the principal value branches of the corresponding inverse trigonometric functions and wherever they are defined. Some results may not be valid for all values of the domains of inverse trigonometric functions. In fact, they will be valid only for some values of x for which inverse trigonometric functions are defined. We will not go into the details of these values of x in the domain as this discussion goes beyond the scope of this textbook.
+</p>
+<p>&nbsp; &nbsp; &nbsp;Let us recall that if y = sin–1x, then x = sin y and if x = sin y, then y = sin–1x. This is equivalent to.</p>
+<p>sin (sin–1 x) = x, x ∈ [– 1, 1] and sin–1 (sin x) = x, x ∈ [– π/2, π/2]</p>
+<p>For suitable values of domain similar results follow for remaining trigonometric functions.</p>
+<p>We now consider some examples.</p>
+
+<div class="example">
+  <h3>Example 3</h3>
+  <p>Show that sin–1(2x√1-x²) = 2sin–1(x), x ∈ [0, 1]</p>
+  <h3>Solution</h3>
+  <p>Let y = sin–1(x). Then, x = sin(y) and 2x√1-x² = 2sin(y)√1-sin²(y) = 2sin(y)cos(y) = sin(2y). Thus, sin–1(2x√1-x²) = 2y = 2sin–1(x).</p>
+</div>
+<div class="exercise">
+  <h3 >EXERCISE 2.2</h3>
+  <ol>
+    <li>Prove the following:
+      (i)3sin⁻¹x=sin–1 (3x² – 4x³),x∈[-1/2,1/2]
+    (ii)2cos⁻¹x=sin–1 (2x√1-x²),x∈[1/2,1]</li>
+    <li>Prove that sin⁻¹x + cos⁻¹x = π/2, x ∈ [0, 1]</li>
+  </ol>
+</div>
+<h2>Miscellaneous Examples</h2>
+<div class="example">
+  <h3>Example 16</h3>
+  <p>If R1 and R2 are equivalence relations in a set A, show that R1 ∩ R2 is also an equivalence relation.</p>
+  <h3>Solution</h3>
+  <p>Since R1 and R2 are equivalence relations, (a, a) ∈ R1 , and (a, a) ∈ R2 ∀ a ∈A. This implies that (a, a) ∈ R1 ∩ R2 , ∀ a, showing R1 ∩ R2 is reflexive. Further, (a, b) ∈ R1 ∩ R2 ⇒ (a, b) ∈ R1 and (a, b) ∈ R2 ⇒ (b, a) ∈ R1 and (b, a) ∈ R2 ⇒ (b, a) ∈ R1 ∩ R2 , hence, R1 ∩ R2 is symmetric. Similarly, (a, b) ∈ R1 ∩ R2 and (b, c) ∈ R1 ∩ R2 ⇒ (a, c) ∈ R1 and (a, c) ∈ R2 ⇒ (a, c) ∈ R1 ∩ R2 . This shows that R1 ∩ R2 is transitive. Thus, R1 ∩ R2 is an equivalence relation.</p>
+</div>
+<div class="example">
+  <h3>Example 17</h3>
+  <p>Let R be a relation on the set A of ordered pairs of positive integers defined by (x, y) R (u, v) if and only if xv = yu. Show that R is an equivalence relation.</p>
+  <h3>Solution</h3>
+  <p>Clearly, (x, y) R (x, y), ∀ (x, y) ∈ A, since xy = yx. This shows that R is reflexive. Further, (x, y) R (u, v) ⇒ xv = yu ⇒ uy = vx and hence (u, v) R (x, y). This shows that R is symmetric. Similarly, (x, y) R (u, v) and (u, v) R (a, b) ⇒ xv = yu and ub=va => xv a/u = yu a/u =>xv b/v = yu a/u => xb=ya xb = ya and hence (x, y) R (a, b). Thus, R
+is transitive. Thus, R is an equivalence relation.</p>
+</div>
+
+
+
+<h2 id="conclusion">Summary</h2>
+    <ul>
+      <li>sin⁻¹ x should not be confused with (sin x)⁻¹. In fact (sin x)⁻¹ = 1/sin x and similarly for other trigonometric functions.</li>
+      <li>The value of an inverse trigonometric functions which lies in its principal value branch is called the principal value of that inverse trigonometric functions.</li>
+      <li>For suitable values of domain, we havey = sin–1 x ⇒ x = sin y</li>
+      
+    </ul>
+
+    <h2>Historical Note</h2>
+    <p>
+      The study of trigonometry was first started in India. The ancient Indian Mathematicians, Aryabhata (476A.D.), Brahmagupta (598 A.D.), Bhaskara I (600 A.D.) and Bhaskara II (1114 A.D.) got important results of trigonometry. All this knowledge went from India to Arabia and then from there to Europe. The Greeks had also started the study of trigonometry but their approach was so clumsy that when the Indian approach became known, it was immediately adopted throughout the world.
+     </p>
+     <p>In India, the predecessor of the modern trigonometric functions, known as the sine of an angle, and the introduction of the sine function represents one of the main contribution of the siddhantas (Sanskrit astronomical works) to mathematics.</p>
+    <p>Bhaskara I (about 600 A.D.) gave formulae to find the values of sine functions
+for angles more than 90°. A sixteenth century Malayalam work Yuktibhasa
+contains a proof for the expansion of sin (A + B). Exact expression for sines or
+cosines of 18°, 36°, 54°, 72°, etc., were given by Bhaskara II.
+</p>
+<p>The symbols sin⁻¹ x, cos⁻¹ x, etc., for arc sin x, arc cos x, etc., were suggested by the astronomer Sir John F.W. Hersehel (1813) The name of Thales (about 600 B.C.) is invariably associated with height and distance problems. He is credited with the determination of the height of a great pyramid in Egypt by measuring shadows of the pyramid and an auxiliary staff (or gnomon) of known height, and comparing the ratios:</p>
+<p>H/S = h/s =  tan (sun’s altitude)</p>
+<p>Thales is also said to have calculated the distance of a ship at sea through the proportionality of sides of similar triangles. Problems on height and distance using the similarity property are also found in ancient Indian works.</p>
+    </body>
+
+</html>

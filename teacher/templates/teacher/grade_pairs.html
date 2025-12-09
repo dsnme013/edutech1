@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Grade Assignments – Select Class & Subject</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    :root{
+      --bg:#0f172a;--card:#020617;--border:#1f2937;--muted:#94a3b8;--text:#e5e7eb;
+      --accent:#22d3ee;
+    }
+    *{box-sizing:border-box;}
+    body{margin:0;background:var(--bg);color:var(--text);
+         font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;}
+    header{padding:18px 22px;border-bottom:1px solid #020617;}
+    header h1{margin:0;font-size:20px;}
+    header .meta{margin-top:4px;font-size:13px;color:var(--muted);}
+    main{max-width:900px;margin:0 auto;padding:20px;}
+    .panel{background:var(--card);border-radius:18px;border:1px solid var(--border);padding:20px;}
+    .panel h2{margin:0 0 12px 0;font-size:16px;}
+    .grid{display:flex;flex-wrap:wrap;gap:10px;}
+    .chip{
+      border-radius:999px;padding:8px 14px;border:1px solid var(--border);
+      background:rgba(255,255,255,.02);color:inherit;cursor:pointer;font-size:14px;
+    }
+    .chip:hover{border-color:var(--accent);background:rgba(34,211,238,.12);}
+    .hint{color:var(--muted);font-size:14px;}
+  </style>
+  <script defer src="{% static 'teacher/grade_pairs.js' %}"></script>
+</head>
+<body>
+<header>
+  <h1>Grade Assignments</h1>
+  <div class="meta">Step 1 · Choose a class & subject you teach.</div>
+</header>
+<main>
+  <section class="panel" id="pairsRoot"
+           data-next-url-base="/teacher/grade-assignments/class">
+    <h2>Your Classes & Subjects</h2>
+    <div id="pairsGrid" class="grid">
+      <div class="hint">Loading your classes…</div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

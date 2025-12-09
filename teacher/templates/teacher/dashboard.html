@@ -1,0 +1,586 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Teacher Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ====== Look & Feel close to your screenshot ====== */
+    :root{
+      --bg: #0f172a;            /* dark slate */
+      --card: #111827;          /* gray-900 */
+      --muted: #9aa4b2;         /* slate-400 */
+      --text: #e5e7eb;          /* gray-200 */
+      --accent: #22d3ee;        /* cyan-400 */
+      --accent2: #a78bfa;       /* violet-400 */
+      --pill: #0b1220;
+      --border: #1f2937;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad:  #f87171;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:
+      radial-gradient(1200px 1200px at 10% -10%, rgba(167,139,250,.08), transparent 30%),
+      radial-gradient(1000px 1000px at 110% -20%, rgba(34,211,238,.08), transparent 30%),
+      var(--bg);
+      color:var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    .topbar{
+      background:#0b1220; border-bottom:1px solid #0e1b2c;
+      padding:10px 16px; display:flex; align-items:center; justify-content:space-between;
+    }
+    .brand{font-weight:800; letter-spacing:.2px;}
+    .nav{display:flex; gap:8px}
+    .nav .btn{
+      background:#16233b; color:#dbeafe; border:1px solid #1c2a44;
+      padding:8px 12px; border-radius:10px; font-weight:700; cursor:pointer;
+    }
+    .right{display:flex; align-items:center; gap:10px}
+    .badge{background:#334155; padding:8px; border-radius:999px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-weight:800}
+    .logout{background:#ef4444; border:none; color:#fff; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:700}
+
+    .hero{
+      text-align:center; padding:28px 16px;
+    }
+    .hero h1{margin:8px 0; font-size:36px; font-weight:800}
+    .hero p{margin:0; color:#cbd5e1}
+    .streak{color:#f59e0b; margin-top:6px; font-weight:600}
+
+    .metrics{
+      max-width:1100px; margin:14px auto; display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;
+    }
+    .metric{
+      background:rgba(255,255,255,.05); border:1px solid var(--border);
+      border-radius:14px; padding:16px; text-align:center;
+    }
+    .metric .big{font-size:40px; font-weight:800}
+    .metric .cap{color:var(--muted); font-weight:600}
+
+    .grid{
+      max-width:1100px; margin:20px auto; display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .title{font-weight:800; font-size:20px; display:flex; align-items:center; gap:10px}
+    .timeline .row{display:grid; grid-template-columns:90px 1fr; gap:12px; padding:12px 0; border-top:1px solid #1f2937}
+    .timeline .row:first-child{border-top:0}
+    .pill{display:inline-block; padding:4px 10px; border-radius:999px; border:1px solid #223047; background:var(--pill); color:#cbd5e1; font-size:12px; font-weight:700}
+    .pill.good{color:#10b981; border-color:#134f3a}
+    .pill.warn{color:#f59e0b; border-color:#5b3d12}
+    .pill.bad{ color:#f87171; border-color:#5b1f1f}
+    .toolgrid{display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:10px}
+    .tool{background:#0c1526; border:1px solid #17243c; border-radius:12px; padding:18px; text-align:center}
+    .tool b{display:block; margin-top:10px}
+
+    .spot .student{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid #1f2937}
+    .spot .student:first-child{border-top:0}
+    .initial{width:36px; height:36px; border-radius:999px; background:#1f2937; display:flex; align-items:center; justify-content:center; font-weight:800}
+    .muted{color:var(--muted)}
+
+    /* Modal styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: 5% auto;
+        padding: 0;
+        border-radius: 15px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 15px 15px 0 0;
+    }
+
+    .close {
+        color: white;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+        background: none;
+        border: none;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background 0.3s;
+    }
+
+    .close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">EduTech</div>
+    <div class="nav">
+      <!-- <a class="btn" href="#" onclick="openSubjectClassModal()">Annual Schedule</a> -->
+      <a class="btn" href="#" onclick="openClassSubjectModal()">Annual Schedule</a>
+      <a class="btn" href="#">To-Do List</a>
+      <a class="btn" href="#">Metrics</a>
+      <a class="btn" href="#">Message Bar</a>
+      <a class="btn" href="#">Services</a>
+      <a class="btn" href="#">Notifications</a>
+    </div>
+    <div class="right">
+      <div class="badge">{{ request.user.first_name|default_if_none:"" |default:"MS" |slice:":2" |upper }}</div>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}
+        <button class="logout" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Good Afternoon, {{ request.user.first_name|default:"Teacher" }} ✨</h1>
+    <p>Ready to inspire your students today?</p>
+    <div class="streak" id="streakLine"></div>
+  </section>
+
+  <section class="metrics" id="metrics"></section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="title">📘 Today's Teaching Schedule</div>
+      <div class="timeline" id="schedule"></div>
+    </div>
+
+    <div class="card">
+      <div class="title">👥 Student Spotlight</div>
+      <div class="spot" id="spotlight"></div>
+    </div>
+
+    <div class="card">
+      <div class="title">⚡ Quick Teaching Tools</div>
+      <div class="toolgrid">
+        <div class="tool"><div>📝</div><b>Take Attendance</b></div>
+        <a class="tool"
+          href="{% url 'teacher_grade_pairs_page' %}"
+          style="text-decoration:none;color:inherit;">
+          <div>🗂️</div><b>Grade Assignments</b>
+        </a>
+
+        <a class="tool" href="{% url 'teacher_quiz_create_page' %}" style="text-decoration:none; color:inherit;">
+          <div>❓</div><b>Create Quiz</b>
+        </a>
+        <div class="tool"><div>📤</div><b>Share Resources</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal for Subject and Class Selection -->
+  <div id="subjectClassModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Select Subject and Class</h2>
+        <button class="close" onclick="closeSubjectClassModal()">&times;</button>
+      </div>
+      <div class="modal-body" style="padding:20px;">
+        <p style="margin-bottom:12px;">Choose a class–subject to view its annual schedule:</p>
+        <div id="subjectClassButtons"
+            style="display:flex; flex-wrap:wrap; gap:10px;">
+          <!-- Buttons will be injected here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Open the modal from the top nav button (matches onclick in header)
+    function openClassSubjectModal() {
+        const modal = document.getElementById('subjectClassModal');
+        modal.style.display = 'block';
+        loadSubjectClassButtons();
+    }
+
+    function closeSubjectClassModal() {
+        document.getElementById('subjectClassModal').style.display = 'none';
+    }
+
+    // Fetch class–subject pairs and render as buttons
+    async function loadSubjectClassButtons() {
+        const container = document.getElementById('subjectClassButtons');
+        container.innerHTML = "Loading...";
+
+        try {
+            const res = await fetch('/teacher/annual-schedule/classes-and-subjects/');
+            if (!res.ok) {
+                throw new Error("HTTP " + res.status);
+            }
+            const data  = await res.json();
+            const pairs = data.pairs || [];   // expects {"pairs":[{class_id,...}]}
+
+            if (!pairs.length) {
+                container.innerHTML = "<div>No classes assigned.</div>";
+                return;
+            }
+
+            container.innerHTML = "";
+            pairs.forEach(p => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = `${p.subject_name} – Class ${p.class_code}`;
+                btn.style.padding = "8px 14px";
+                btn.style.borderRadius = "999px";
+                btn.style.border = "1px solid #1f2937";
+                btn.style.background = "#0c1526";
+                btn.style.color = "#e5e7eb";
+                btn.style.cursor = "pointer";
+                btn.style.fontWeight = "600";
+
+                btn.onclick = () => {
+                    // Go directly to calendar for that class+subject
+                    window.location.href =
+                      `/teacher/annual-schedule/?class_id=${p.class_id}&subject_id=${p.subject_id}`;
+                };
+
+                container.appendChild(btn);
+            });
+        } catch (err) {
+            console.error("Error fetching classes and subjects:", err);
+            container.innerHTML = "<div>Failed to load data.</div>";
+        }
+    }
+
+    // Optional: close modal when clicking outside
+    window.addEventListener('click', function (e) {
+        const modal = document.getElementById('subjectClassModal');
+        if (e.target === modal) {
+            closeSubjectClassModal();
+        }
+    });
+  </script>
+
+<!-- <script src="{% static 'teacher/dashboard.js' %}" defer></script>
+</body>
+</html> -->
+
+
+  <!-- <script>
+    // CSRF Token retrieval from the cookie
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    const csrftoken = getCookie('csrftoken');
+
+    // open modal & fetch options
+    function openSubjectClassModal() {
+        document.getElementById('subjectClassModal').style.display = 'block';
+        fetchClassesAndSubjects();
+    }
+
+    function closeSubjectClassModal() {
+        document.getElementById('subjectClassModal').style.display = 'none';
+    }
+
+    async function fetchClassesAndSubjects() {
+        try {
+            const res = await fetch("/teacher/annual-schedule/classes-and-subjects/");
+            if (!res.ok) {
+                throw new Error("Failed to fetch classes and subjects, status " + res.status);
+            }
+            const data = await res.json();
+
+            const classSelect = document.getElementById("class_id");
+            const subjectSelect = document.getElementById("subject_id");
+            classSelect.innerHTML = "";
+            subjectSelect.innerHTML = "";
+
+            data.classes.forEach(cls => {
+                const opt = document.createElement("option");
+                opt.value = cls.id;
+                opt.textContent = `Class ${cls.code}`;
+                classSelect.appendChild(opt);
+            });
+
+            data.subjects.forEach(sub => {
+                const opt = document.createElement("option");
+                opt.value = sub.id;
+                opt.textContent = sub.name;
+                subjectSelect.appendChild(opt);
+            });
+        } catch (err) {
+            console.error("Error fetching classes and subjects:", err);
+        }
+    }
+
+    document.getElementById("subjectClassForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        const classId = document.getElementById("class_id").value;
+        const subjectId = document.getElementById("subject_id").value;
+        window.location.href = `/teacher/annual-schedule/?class_id=${classId}&subject_id=${subjectId}`;
+    });
+  </script> -->
+
+
+
+  <!-- <script>
+    // Open the class and subject selection modal
+    function openClassSubjectModal() {
+        document.getElementById('subjectClassModal').style.display = 'block';
+    }
+
+    // Close the modal
+    function closeSubjectClassModal() {
+        document.getElementById('subjectClassModal').style.display = 'none';
+    }
+  </script> -->
+
+  <script src="{% static 'teacher/dashboard.js' %}" defer></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Teacher Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ====== Look & Feel close to your screenshot ====== */
+    :root{
+      --bg: #0f172a;            /* dark slate */
+      --card: #111827;          /* gray-900 */
+      --muted: #9aa4b2;         /* slate-400 */
+      --text: #e5e7eb;          /* gray-200 */
+      --accent: #22d3ee;        /* cyan-400 */
+      --accent2: #a78bfa;       /* violet-400 */
+      --pill: #0b1220;
+      --border: #1f2937;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad:  #f87171;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:
+      radial-gradient(1200px 1200px at 10% -10%, rgba(167,139,250,.08), transparent 30%),
+      radial-gradient(1000px 1000px at 110% -20%, rgba(34,211,238,.08), transparent 30%),
+      var(--bg);
+      color:var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    .topbar{
+      background:#0b1220; border-bottom:1px solid #0e1b2c;
+      padding:10px 16px; display:flex; align-items:center; justify-content:space-between;
+    }
+    .brand{font-weight:800; letter-spacing:.2px;}
+    .nav{display:flex; gap:8px}
+    .nav .btn{
+      background:#16233b; color:#dbeafe; border:1px solid #1c2a44;
+      padding:8px 12px; border-radius:10px; font-weight:700; cursor:pointer;
+    }
+    .right{display:flex; align-items:center; gap:10px}
+    .badge{background:#334155; padding:8px; border-radius:999px; width:36px; height:36px; display:flex; align-items:center; justify-content:center; font-weight:800}
+    .logout{background:#ef4444; border:none; color:#fff; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:700}
+
+    .hero{
+      text-align:center; padding:28px 16px;
+    }
+    .hero h1{margin:8px 0; font-size:36px; font-weight:800}
+    .hero p{margin:0; color:#cbd5e1}
+    .streak{color:#f59e0b; margin-top:6px; font-weight:600}
+
+    .metrics{
+      max-width:1100px; margin:14px auto; display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;
+    }
+    .metric{
+      background:rgba(255,255,255,.05); border:1px solid var(--border);
+      border-radius:14px; padding:16px; text-align:center;
+    }
+    .metric .big{font-size:40px; font-weight:800}
+    .metric .cap{color:var(--muted); font-weight:600}
+
+    .grid{
+      max-width:1100px; margin:20px auto; display:grid; grid-template-columns:repeat(3, 1fr); gap:16px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.00));
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    .title{font-weight:800; font-size:20px; display:flex; align-items:center; gap:10px}
+    .timeline .row{display:grid; grid-template-columns:90px 1fr; gap:12px; padding:12px 0; border-top:1px solid #1f2937}
+    .timeline .row:first-child{border-top:0}
+    .pill{display:inline-block; padding:4px 10px; border-radius:999px; border:1px solid #223047; background:var(--pill); color:#cbd5e1; font-size:12px; font-weight:700}
+    .pill.good{color:#10b981; border-color:#134f3a}
+    .pill.warn{color:#f59e0b; border-color:#5b3d12}
+    .pill.bad{ color:#f87171; border-color:#5b1f1f}
+    .toolgrid{display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:10px}
+    .tool{background:#0c1526; border:1px solid #17243c; border-radius:12px; padding:18px; text-align:center}
+    .tool b{display:block; margin-top:10px}
+
+    .spot .student{display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-top:1px solid #1f2937}
+    .spot .student:first-child{border-top:0}
+    .initial{width:36px; height:36px; border-radius:999px; background:#1f2937; display:flex; align-items:center; justify-content:center; font-weight:800}
+    .muted{color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">EduTech</div>
+    <div class="nav">
+      <a class="btn" href="#" onclick="openClassSubjectModal()">Annual Schedule</a>
+      <a class="btn" href="#">To-Do List</a>
+      <a class="btn" href="#">Metrics</a>
+      <a class="btn" href="#">Message Bar</a>
+      <a class="btn" href="#">Services</a>
+      <a class="btn" href="#">Notifications</a>
+    </div>
+    <div class="right">
+      <div class="badge">{{ request.user.first_name|default_if_none:"" |default:"MS" |slice:":2" |upper }}</div>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}
+        <button class="logout" type="submit">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Good Afternoon, {{ request.user.first_name|default:"Teacher" }} ✨</h1>
+    <p>Ready to inspire your students today?</p>
+    <div class="streak" id="streakLine"></div>
+  </section>
+
+
+
+  <div id="subjectClassModal" class="modal">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h2>Select Subject and Class</h2>
+              <button class="close" onclick="closeSubjectClassModal()">&times;</button>
+          </div>
+          <div class="modal-body">
+              <form id="subjectClassForm" method="GET" action="{% url 'show_calendar' %}">
+                  <div>
+                      <label for="class_id">Select Class:</label>
+                      <select name="class_id" id="class_id">
+                          {% for class in classes %}
+                              <option value="{{ class.id }}">{{ class.code }}</option>
+                          {% endfor %}
+                      </select>
+                  </div>
+                  <div>
+                      <label for="subject_id">Select Subject:</label>
+                      <select name="subject_id" id="subject_id">
+                          {% for subject in subjects %}
+                              <option value="{{ subject.id }}">{{ subject.name }}</option>
+                          {% endfor %}
+                      </select>
+                  </div>
+                  <button type="submit" class="action-btn">Go to Calendar</button>
+              </form>
+          </div>
+      </div>
+  </div>
+
+
+  <section class="metrics" id="metrics"></section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="title">📘 Today's Teaching Schedule</div>
+      <div class="timeline" id="schedule"></div>
+    </div>
+
+    <div class="card">
+      <div class="title">👥 Student Spotlight</div>
+      <div class="spot" id="spotlight"></div>
+    </div>
+
+    <div class="card">
+      <div class="title">⚡ Quick Teaching Tools</div>
+      <div class="toolgrid">
+        <div class="tool"><div>📝</div><b>Take Attendance</b></div>
+        <div class="tool"><div>🗂️</div><b>Grade Assignments</b></div>
+        
+        <a class="tool" href="{% url 'teacher_quiz_create_page' %}" style="text-decoration:none; color:inherit;">
+          <div>❓</div><b>Create Quiz</b>
+        </a>
+        <div class="tool"><div>📤</div><b>Share Resources</b></div>
+      </div>
+    </div>
+  </section>
+
+  <script src="{% static 'teacher/dashboard.js' %}" defer></script>
+</body>
+</html> -->

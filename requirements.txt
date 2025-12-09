@@ -1,0 +1,9 @@
+Django
+psycopg2-binary
+pdf2image
+Pillow
+requests
+celery
+redis
+python-dotenv
+mistralai

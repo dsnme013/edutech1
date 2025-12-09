@@ -1,0 +1,106 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Assignments</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <style>
+    :root { --bg:#0f172a; --card:#111827; --muted:#94a3b8; --text:#e5e7eb;
+            --border:#1f2937; --ok:#34d399; --warn:#fbbf24; --err:#f87171; --link:#60a5fa; }
+    * { box-sizing: border-box; }
+    body { margin:0; background: var(--bg); color: var(--text);
+           font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+    header { padding: 16px 20px; border-bottom:1px solid var(--border); }
+    header h1 { margin:0; font-size: 20px; letter-spacing:.2px; }
+    main.container { max-width: 1000px; margin: 0 auto; padding: 18px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .title { font-weight: 700; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .chips { display:flex; gap:8px; flex-wrap:wrap; }
+    .chip {
+      border:1px solid var(--border); border-radius: 999px; padding:4px 10px; font-size:12px;
+      background: rgba(255,255,255,.02);
+    }
+    .chip.ok    { border-color: rgba(52,211,153,.3); color: var(--ok); }
+    .chip.warn  { border-color: rgba(251,191,36,.35); color: var(--warn); }
+    .chip.err   { border-color: rgba(248,113,113,.35); color: var(--err); }
+    .actions { display:flex; gap:10px; }
+    .btn {
+      appearance: none; border:1px solid var(--border); background: rgba(255,255,255,.04);
+      color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer; text-decoration: none;
+    }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    a.btn { color: var(--link); border-color: #24364d; }
+    .empty { padding: 14px; border:1px dashed var(--border); border-radius:12px; color:var(--muted); }
+  </style>
+
+  <script defer src="{% static 'assignments/list.js' %}"></script>
+</head>
+<body>
+  <header>
+    <h1>Assignments</h1>
+  </header>
+
+  <main class="container">
+    <div id="assignmentsWrap">
+      <div class="empty">Loading your assignments…</div>
+    </div>
+  </main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>Assignments</title>
+  <link rel="stylesheet" href="{% static 'assignments/list.css' %}">
+</head>
+<body>
+  <header style="padding:16px 24px;">
+    <h2 style="margin:0;">Assignments</h2>
+    <div style="color:#667085;">Subject-wise list with dynamic unlock/due</div>
+  </header>
+
+  <main class="container">
+    <div id="assignmentsWrap" class="grid"></div>
+  </main>
+
+  <script>
+    const API_LIST = "{% url 'api_assignments_for_student' %}";
+  </script>
+  <script src="{% static 'assignments/list.js' %}" defer></script>
+</body>
+</html> -->

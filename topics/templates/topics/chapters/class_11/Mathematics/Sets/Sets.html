@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chapter 1 — Sets (HTML Conversion)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1b1b1b;
+      --muted: #555;
+      --accent: #0b6efd;
+      --border: #e5e7eb;
+      --callout: #f8fafc;
+      --code: #0a0a0a;
+    }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    header h1 {
+      margin: 0 0 .25rem;
+      font-size: clamp(1.8rem, 3vw, 2.4rem);
+      letter-spacing: .2px;
+    }
+    header p {
+      margin: .25rem 0 0;
+      color: var(--muted);
+    }
+    nav {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      background: #fff;
+      margin: 1.25rem 0 2rem;
+    }
+    nav h2 {
+      margin: 0 0 .5rem;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+    }
+    nav ol {
+      padding-left: 1.25rem;
+      margin: 0;
+    }
+    nav a { color: var(--accent); text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    section {
+      margin: 2rem 0 2.5rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    h2 {
+      font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+      margin: 0 0 .75rem;
+    }
+    h3 {
+      font-size: 1.1rem;
+      margin: 1.25rem 0 .5rem;
+    }
+    .quote {
+      border-left: 4px solid var(--accent);
+      padding: .5rem .75rem;
+      background: var(--callout);
+      border-radius: 8px;
+      margin: 1rem 0;
+      color: #111827;
+    }
+    .callout {
+      border: 1px solid var(--border);
+      background: var(--callout);
+      border-radius: 12px;
+      padding: .9rem 1rem;
+      margin: 1rem 0;
+    }
+    .def-title {
+      font-weight: 700;
+    }
+    .examples, .exercises, .notes {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+      margin: 1.25rem 0;
+      background: #fff;
+    }
+    .examples h3, .exercises h3, .notes h3 { margin-top: 0; }
+    ul, ol { margin: .25rem 0 .75rem .95rem; }
+    li { margin: .3rem 0; }
+    .kicker { font-weight: 700; color: var(--muted); text-transform: uppercase; font-size: .8rem; letter-spacing: .08em; }
+    footer {
+      margin-top: 3rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    code, kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      background: #f3f4f6;
+      padding: .05rem .35rem;
+      border-radius: 6px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="kicker">Mathematics — Chapter 1</div>
+      <h1>Sets</h1>
+      <p>Based on the uploaded source PDF. Structured and formatted for the web.</p>
+      <div class="quote">
+        <em>“In these days of conflict between ancient and modern studies; there must surely be something to be said for a study which did not begin with Pythagoras and will not end with Einstein; but is the oldest and the youngest.”</em> — G.H. Hardy
+      </div>
+    </header>
+
+    <nav aria-label="Table of contents">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#intro">1.1 Introduction</a></li>
+        <li><a href="#repr">1.2 Sets and their Representations</a></li>
+        <li><a href="#empty">1.3 The Empty Set</a></li>
+        <li><a href="#finite">1.4 Finite and Infinite Sets</a></li>
+        <li><a href="#equal">1.5 Equal Sets</a></li>
+      </ol>
+      <p style="margin:.5rem 0 0;">(This HTML conversion includes Sections 1.1–1.5. You can extend this file with the remaining sections similarly.)</p>
+    </nav>
+
+    <section id="intro">
+      <h2>1.1 Introduction</h2>
+      <p>The concept of a <strong>set</strong> serves as a fundamental part of present-day mathematics. Sets are used to define relations and functions, and appear across geometry, sequences, probability, and many other topics.</p>
+      <p>The theory of sets was developed by the German mathematician <strong>Georg Cantor</strong> (1845–1918), initially encountered while studying problems on trigonometric series. In this chapter we outline core definitions and basic operations with sets.</p>
+    </section>
+
+    <section id="repr">
+      <h2>1.2 Sets and their Representations</h2>
+      <p>Informally, a set is a collection of distinct objects considered as a whole: e.g., a pack of cards, a cricket team, or mathematical objects like natural numbers and points.</p>
+      <div class="examples">
+        <h3>Examples of well-defined collections</h3>
+        <ul>
+          <li>Odd natural numbers less than 10: 1, 3, 5, 7, 9</li>
+          <li>Rivers of India</li>
+          <li>Vowels in English: a, e, i, o, u</li>
+          <li>Various kinds of triangles</li>
+          <li>Prime factors of 210: 2, 3, 5, 7</li>
+          <li>Solutions of <em>x</em><sup>2</sup> − 5<em>x</em> + 6 = 0: 2 and 3</li>
+        </ul>
+      </div>
+      <div class="callout">
+        <span class="def-title">Definition.</span> A set is a <strong>well-defined</strong> collection of objects. We can definitively decide whether a given object belongs to the collection.
+      </div>
+      <div class="notes">
+        <h3>Notation and conventions</h3>
+        <ul>
+          <li>Elements are denoted by lower-case letters (e.g., <em>a</em>, <em>b</em>, <em>x</em>); sets by capitals (e.g., <em>A</em>, <em>B</em>, <em>X</em>).</li>
+          <li>Membership is denoted by <code>∈</code> (“belongs to”); non-membership by <code>∉</code>.</li>
+          <li>Standard sets: <code>ℕ</code> (natural numbers), <code>ℤ</code> (integers), <code>ℚ</code> (rationals), <code>ℝ</code> (reals). Superscripts like <code>ℤ⁺</code> denote positives.</li>
+        </ul>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h3>Roster (tabular) form</h3>
+          <p>List all elements separated by commas and wrapped in braces.</p>
+          <ul>
+            <li>Even positive integers less than 7: <code>{2, 4, 6}</code></li>
+            <li>Divisors of 42: <code>{1, 2, 3, 6, 7, 14, 21, 42}</code></li>
+            <li>Vowels: <code>{a, e, i, o, u}</code></li>
+            <li>Odd naturals: <code>{1, 3, 5, …}</code> (ellipsis indicates continuation)</li>
+          </ul>
+          <p class="quote" style="margin-top:.75rem;">Order and repetitions are immaterial in a set. For instance, <code>{1,3,7,21,2,6,14,42}</code> denotes the same set of divisors of 42.</p>
+        </div>
+        <div>
+          <h3>Set-builder form</h3>
+          <p>Describe a common property of elements, e.g. <code>{x : x is a vowel}</code>.</p>
+          <ul>
+            <li><code>{x : x is a natural number and 3 &lt; x &lt; 10}</code> → <code>{4,5,6,7,8,9}</code></li>
+            <li><code>{x : x = n², n ∈ ℕ}</code> → <code>{1,4,9,16,25,…}</code></li>
+            <li><code>{x : x = n/(n+1), 1 ≤ n ≤ 6, n ∈ ℕ}</code> → <code>{1/2, 2/3, 3/4, 4/5, 5/6, 6/7}</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="examples">
+        <h3>Worked examples</h3>
+        <ol>
+          <li><strong>Solution set of</strong> <em>x</em><sup>2</sup> + <em>x</em> − 2 = 0 → Factor: (<em>x</em> − 1)(<em>x</em> + 2) = 0 ⇒ <code>{1, −2}</code>.</li>
+          <li><strong>Roster form for</strong> <code>{x : x ∈ ℕ, x² &lt; 40}</code> → <code>{1,2,3,4,5,6}</code>.</li>
+        </ol>
+      </div>
+      <div class="exercises">
+        <h3>Exercise 1.1 (selected)</h3>
+        <ol>
+          <li>Which of the following are sets? (justify): months of a year beginning with J; ten most talented writers of India; a team of eleven best batsmen; …</li>
+          <li>Given <code>A = {1,2,3,4,5,6}</code>, fill in <code>∈</code> or <code>∉</code> for: 5, 8, 0, 4, 2, 10.</li>
+          <li>Write in roster form: <code>{x : x ∈ ℤ, −3 ≤ x &lt; 7}</code>, <code>{x : x ∈ ℕ, x &lt; 6}</code>, …</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="empty">
+      <h2>1.3 The Empty Set</h2>
+      <div class="callout">
+        <span class="def-title">Definition.</span> A set with no elements is called the <strong>empty set</strong> (or null/void set), denoted <code>∅</code> or <code>{ }</code>.
+      </div>
+      <div class="examples">
+        <h3>Examples</h3>
+        <ul>
+          <li><code>{x ∈ ℕ : 1 &lt; x &lt; 2}</code> → <code>∅</code></li>
+          <li><code>{x ∈ ℚ : x² − 2 = 0}</code> → <code>∅</code></li>
+          <li><code>{x ∈ ℕ : x is an even prime &gt; 2}</code> → <code>∅</code></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="finite">
+      <h2>1.4 Finite and Infinite Sets</h2>
+      <p>A set is <strong>finite</strong> if it is empty or has a definite (natural number) count of elements; otherwise it is <strong>infinite</strong>.</p>
+      <div class="grid-2">
+        <div class="callout">
+          <h3>Finite</h3>
+          <ul>
+            <li>Days of the week</li>
+            <li>Solutions of <em>x</em><sup>2</sup> − 16 = 0 → <code>{−4, 4}</code></li>
+          </ul>
+        </div>
+        <div class="callout">
+          <h3>Infinite</h3>
+          <ul>
+            <li>ℕ = <code>{1,2,3,…}</code></li>
+            <li>Odd naturals = <code>{1,3,5,7,…}</code></li>
+            <li>ℤ = <code>{…, −2, −1, 0, 1, 2, …}</code></li>
+          </ul>
+        </div>
+      </div>
+      <div class="examples">
+        <h3>Check finite/infinite</h3>
+        <ol>
+          <li><code>{x ∈ ℕ : (x − 1)(x − 2) = 0}</code> → finite (<code>{1,2}</code>)</li>
+          <li><code>{x ∈ ℕ : x is prime}</code> → infinite</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="equal">
+      <h2>1.5 Equal Sets</h2>
+      <div class="callout">
+        <span class="def-title">Definition.</span> Sets <em>A</em> and <em>B</em> are <strong>equal</strong> (written <code>A = B</code>) if they contain exactly the same elements.
+      </div>
+      <div class="examples">
+        <h3>Examples</h3>
+        <ul>
+          <li><code>{1,2,3,4} = {3,1,4,2}</code></li>
+          <li>Prime numbers &lt; 6 and prime factors of 30 are both <code>{2,3,5}</code>.</li>
+        </ul>
+      </div>
+      <div class="exercises">
+        <h3>Exercise 1.2 (selected)</h3>
+        <ol>
+          <li>Which are null sets? (odd naturals divisible by 2, even prime numbers, …)</li>
+          <li>Finite or infinite? (months of a year, <code>{1,2,3,…}</code>, …)</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      <p>Converted to HTML structure (Sections 1.1–1.5). You can continue similarly for Sections 1.6–1.10, Exercises, Miscellaneous, and Historical Note.</p>
+    </footer>
+  </div>
+</body>
+</html>

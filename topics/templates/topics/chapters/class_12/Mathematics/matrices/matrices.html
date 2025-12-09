@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Relations and Functions - Chapter 1</title>
+    <style>
+      body {
+        font-family: Georgia, "Times New Roman", serif;
+        line-height: 1.6;
+        padding: 20px;
+        max-width: 900px;
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3 {
+        margin-top: 24px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 4px;
+      }
+      p {
+        margin: 12px 0;
+      }
+      pre {
+        background: #f8f8f8;
+        padding: 10px;
+        overflow-x: auto;
+      }
+      .example {
+        background: #f0f8ff;
+        padding: 10px;
+        border-left: 4px solid #007acc;
+        margin: 16px 0;
+      }
+      .exercise {
+        background: #fffbea;
+        padding: 10px;
+        border-left: 4px solid #f5a623;
+        margin: 16px 0;
+      }
+      .span-text{
+        color: rgb(37, 144, 144);
+      }
+      .toc {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 8px;
+      max-width: 850px;
+    }
+    .toc h3 {
+      margin-top: 0;
+    }
+    .toc ul {
+      list-style: none;
+      padding: 0;
+    }
+    .toc li {
+      margin: 5px 0;
+    }
+    .toc a {
+      text-decoration: none;
+      color: #007bff;
+    }
+    .toc a:hover {
+      text-decoration: underline;
+    }
+    section {
+      margin: 50px 0;
+      padding: 20px;
+      border-bottom: 1px solid #ddd;
+    }
+    td{
+        
+        padding-left: 15px;
+    }
+    </style>
+  </head>
+  <body>
+    <h1>Chapter 3 – MATRICES</h1>
+
+    <blockquote>
+      “The essence of Mathematics lies in its freedom. — CANTOR”
+    </blockquote>
+    <div class="toc">
+    <h3>Contents</h3>
+    <ul>
+      <li><a href="#intro">3.1 Introduction</a></li>
+      <li><a href="#topic1">3.2  Matrix</a></li>
+      <li><a href="#topic2">3.3 Properties of Inverse Trigonometric Functions</a></li>
+      <li><a href="#conclusion">Summary</a></li>
+    </ul>
+  </div>
+<h2 id="intro">3.1 Introduction</h2>
+    <p>
+      The knowledge of matrices is necessary in various branches of mathematics. Matrices are one of the most powerful tools in mathematics. This mathematical tool simplifies our work to a great extent when compared with other straight forward methods. The evolution of concept of matrices is the result of an attempt to obtain compact and simple methods of solving system of linear equations. Matrices are not only used as a representation of the coefficients in system of linear equations, but utility of matrices far exceeds that use. Matrix notation and operations are used in electronic spreadsheet programs for personal computer, which in turn is used in different areas of business and science like budgeting, sales projection, cost estimation, analysing the results of an experiment etc. Also, many physical operations such as magnification, rotation and reflection through a plane can be represented mathematically by matrices. Matrices are also used in cryptography. This mathematical tool is not only used in certain branches of sciences, but also in genetics, economics, sociology, modern psychology and industrial management.
+    </p>
+    <p>&nbsp;&nbsp;&nbsp;&nbsp;In this chapter, we shall find it interesting to become acquainted with the
+fundamentals of matrix and matrix algebra.
+</p>
+ 
+   <h2 id="topic1">3.2  Matrix</h2>
+    <p>Suppose we wish to express the information that Radha has 15 notebooks. We may express it as [15] with the understanding that the number inside [ ] is the number of notebooks that Radha has. Now, if we have to express that Radha has 15 notebooks and 6 pens. We may express it as [15 6] with the understanding that first number inside [ ] is the number of notebooks while the other one is the number of pens possessed by Radha. Let us now suppose that we wish to express the information of possession of notebooks and pens by Radha and her two friends Fauzia and Simran which is as follows:</p>
+    <table><tr>
+        <td>Radha</td>
+        <td>has</td>
+        <td>15</td>
+        <td>notebooks</td>
+        <td>and</td>
+        <td>6 pens,</td>
+    </tr><tr>
+        <td>Fauzia</td>
+        <td>has</td>
+        <td>12</td>
+        <td>notebooks</td>
+        <td>and</td>
+        <td>8 pens,</td>
+    </tr><tr>
+        <td>Simran</td>
+        <td>has</td>
+        <td>10</td>
+        <td>notebooks</td>
+        <td>and</td>
+        <td>5 pens,</td>
+    </tr></table>
+    <p>Now this could be arranged in the tabular form as follows:</p>
+    <table border="1" cellpadding="10">
+        <tr>
+            <td></td>
+            <td>notebooks</td>
+            <td>pens</td>
+        </tr>
+        <tr>
+            <td>Rada</td>
+            <td>15</td>
+            <td>6</td>
+        </tr>
+        <tr>
+            <td>Rada</td>
+            <td>15</td>
+            <td>6</td>
+        </tr>
+        <tr>
+            <td>Fauzia</td>
+            <td>12</td>
+            <td>8</td>
+        </tr>
+        <tr>
+            <td>Simran</td>
+            <td>10</td>
+            <td>5</td>
+        </tr>
+    </table>
+
+<p>and this can be expressed as</p>
+<div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+    <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+  <tr>
+    <td>15</td>
+    <td>16</td>
+  </tr>
+  
+  <tr>
+    <td>12</td>
+    <td>8</td>
+  </tr>
+  <tr>
+    <td>10</td>
+    <td>5</td>
+  </tr>
+</table>
+</div>
+<p>[15 16] <- First row</p> <p>[12 8] <- Second row</p> <p>[10 5] <- Third row</p>
+<p>which can be expressed as:</p>
+<div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <!-- Left bracket -->
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+    <tr>
+      <td>15</td>
+      <td>10</td>
+      <td>13</td>
+    </tr>
+    <tr>
+      <td>12</td>
+      <td>8</td>
+      <td>9</td>
+    </tr>
+    <tr>
+      <td>10</td>
+      <td>5</td>
+      <td>7</td>
+    </tr>
+  </table>
+</div>
+<p>[15 10 13] <- First row</p> <p>[12 8 9] <- Second row</p> <p>[10 5 7] <- Third row</p>
+<p>In the first arrangement the entries in the first column represent the number of note books possessed by Radha, Fauzia and Simran, respectively and the entries in the second column represent the number of pens possessed by Radha, Fauzia and Simran, respectively. Similarly, in the second arrangement, the entries in the first row represent the number of notebooks possessed by Radha, Fauzia and Simran, respectively. The entries in the second row represent the number of pens possessed by Radha, Fauziaand Simran, respectively. An arrangement or display of the above kind is called a matrix. Formally, we define matrix as:</p>
+
+  <div class="example">
+      <h3>Example 1</h3>
+      <p>
+        1 Consider the following information regarding the number of men and women workers in three factories I, II and III</p>
+        
+        <p>
+          Men workers Women workers
+          <br/>
+          I   &nbsp; &nbsp; &nbsp; &nbsp; 30   &nbsp; &nbsp; &nbsp; &nbsp; 25<br/>
+          II  &nbsp; &nbsp; &nbsp; &nbsp; 25   &nbsp; &nbsp; &nbsp; &nbsp; 31<br/>
+          III &nbsp; &nbsp; &nbsp; &nbsp; 27   &nbsp; &nbsp; &nbsp; &nbsp; 26</p>
+          <p>Represent the above information in the form of a 3 × 2 matrix. What does the entry in the third row and second column represent?
+</p>
+
+      <h3>Solution:</h3>
+      <p>The information is represented in the form of a 3 × 2 matrix as follows:</p>
+      <div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <!-- Left bracket -->
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+    <tr>
+      <td>30</td>
+      <td>25</td>
+    </tr>
+    <tr>
+      <td>25</td>
+      <td>31</td>
+    </tr>
+    <tr>
+      <td>27</td>
+      <td>26</td>
+    </tr>
+  </table>
+</div>
+<p> &nbsp; &nbsp; &nbsp;The entry in the third row and second column represents the number of women workers in factory III.
+</p>
+    </div>
+    <div class="example">
+      <h3>Example 2</h3>
+      <p> If a matrix has 8 elements, what are the possible orders it can have?</p>
+      <h3>Solution</h3>
+      <p>We know that if a matrix is of order m × n, it has mn elements. Thus, to find all possible orders of a matrix with 8 elements, we will find all ordered pairs of natural numbers, whose product is 8.</p>
+      <p>Thus, all possible ordered pairs are (1, 8), (8, 1), (4, 2), (2, 4)</p>
+      <p>Hence, possible orders are 1 × 8, 8 ×1, 4 × 2, 2 × 4</p>
+      </div>
+
+<h2 id="topic2">3.3 Types of Matrices</h2>
+    <p>In this section, we shall discuss different types of matrices.
+
+</p>
+<div>
+<h2>(i) Column matrix</h2>
+<p>A matrix is said to be a column matrix if it has only one column.</p>
+<p>For example,</p>
+<div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <!-- Left bracket -->
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+    <tr>
+      <td>16</td>
+    </tr>
+    <tr>
+      <td>8</td>
+    </tr>
+    <tr>
+      <td>5</td>
+    </tr>
+  </table>
+</div>
+
+<p>is a column matrix of order 4 × 1.</p>
+<p>In general, A = [an]m × 1 is a column matrix of order m × 1</p>
+</div>
+<div>
+<h2>(ii) Row matrix</h2>
+<p>A matrix is said to be a row matrix if it has only one row.</p>
+<p>For example,</p>
+<div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <!-- Left bracket -->
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+    <tr>
+      <td>-1/6</td>
+      <td>8</td>
+      <td>10</td>
+    </tr>
+    
+  </table>
+</div>
+<p>is a row matrix of order 4 × 1.</p>
+<p>In general, A = [an]m × 1 is a row matrix of order m × 1</p>
+</div>
+<div>
+<h2>(iii) Square matrix</h2>
+<p>A matrix is said to be a square matrix if it has the same number of rows and columns.</p>
+<p>For example,</p>
+<div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <!-- Left bracket -->
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+    <tr>
+      <td>-1/6</td>
+      <td>8</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>8</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>8</td>
+      <td>10</td>
+    </tr>
+    <tr>
+      <td>16</td>
+      <td>8</td>
+      <td>5</td>
+    </tr>
+    
+  </table>
+</div>
+<p>is a Square matrix of order 4 × 4.</p>
+<p>In general, A = [an]m × n is a square matrix of order m × n</p>
+</div>
+<div>
+<h2>(iv)  Diagonal matrix</h2>
+<p>A square matrix B = [bij]
+m × m
+ is said to be a diagonal matrix if all its non
+diagonal elements are zero, that is a matrix B = [bij]
+m × m
+ is said to be a diagonal
+matrix if bij = 0, when i ≠ j.</p>
+<p>For example, A = [4],</p>
+<div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <!-- Left bracket -->
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+    <tr>
+      <td>-1</td>
+      <td>0</td>
+      
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>8</td>
+      
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>8</td>
+      
+    </tr>
+    
+    
+  </table>
+</div>
+<p> C=<div style="display: inline-block; position: relative; padding: 10px 20px;">
+  <!-- Left bracket -->
+  <div style="position: absolute; left: 0; top: 0; bottom: 0; 
+              border-left: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <!-- Right bracket -->
+  <div style="position: absolute; right: 0; top: 0; bottom: 0; 
+              border-right: 3px solid black; border-top: 3px solid black; 
+              border-bottom: 3px solid black; width: 10px;"></div>
+
+  <table cellspacing="10" style="border-collapse: collapse; text-align: center;">
+    <tr>
+      <td>-1</td>
+      <td>0</td>
+      <td>0</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>8</td>
+      <td>0</td>
+      
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>8</td>
+      <td>0</td>
+    </tr>
+    
+    
+  </table>
+</div></p>
+<p>,are diagonal matrices
+of order 1, 2, 3, respectively.
+</p>
+<p>is a Square matrix of order 4 × 4.</p>
+<p>In general, A = [an]m × n is a square matrix of order m × n</p>
+</div>
+<div class="example">
+  <h3>Example 3</h3>
+  <p>Show that sin–1(2x√1-x²) = 2sin–1(x), x ∈ [0, 1]</p>
+  <h3>Solution</h3>
+  <p>Let y = sin–1(x). Then, x = sin(y) and 2x√1-x² = 2sin(y)√1-sin²(y) = 2sin(y)cos(y) = sin(2y). Thus, sin–1(2x√1-x²) = 2y = 2sin–1(x).</p>
+</div>
+<div class="exercise">
+  <h3 >EXERCISE 2.2</h3>
+  <ol>
+    <li>Prove the following:
+      (i)3sin⁻¹x=sin–1 (3x² – 4x³),x∈[-1/2,1/2]
+    (ii)2cos⁻¹x=sin–1 (2x√1-x²),x∈[1/2,1]</li>
+    <li>Prove that sin⁻¹x + cos⁻¹x = π/2, x ∈ [0, 1]</li>
+  </ol>
+</div>
+<h2>Miscellaneous Examples</h2>
+<div class="example">
+  <h3>Example 16</h3>
+  <p>If R1 and R2 are equivalence relations in a set A, show that R1 ∩ R2 is also an equivalence relation.</p>
+  <h3>Solution</h3>
+  <p>Since R1 and R2 are equivalence relations, (a, a) ∈ R1 , and (a, a) ∈ R2 ∀ a ∈A. This implies that (a, a) ∈ R1 ∩ R2 , ∀ a, showing R1 ∩ R2 is reflexive. Further, (a, b) ∈ R1 ∩ R2 ⇒ (a, b) ∈ R1 and (a, b) ∈ R2 ⇒ (b, a) ∈ R1 and (b, a) ∈ R2 ⇒ (b, a) ∈ R1 ∩ R2 , hence, R1 ∩ R2 is symmetric. Similarly, (a, b) ∈ R1 ∩ R2 and (b, c) ∈ R1 ∩ R2 ⇒ (a, c) ∈ R1 and (a, c) ∈ R2 ⇒ (a, c) ∈ R1 ∩ R2 . This shows that R1 ∩ R2 is transitive. Thus, R1 ∩ R2 is an equivalence relation.</p>
+</div>
+<div class="example">
+  <h3>Example 17</h3>
+  <p>Let R be a relation on the set A of ordered pairs of positive integers defined by (x, y) R (u, v) if and only if xv = yu. Show that R is an equivalence relation.</p>
+  <h3>Solution</h3>
+  <p>Clearly, (x, y) R (x, y), ∀ (x, y) ∈ A, since xy = yx. This shows that R is reflexive. Further, (x, y) R (u, v) ⇒ xv = yu ⇒ uy = vx and hence (u, v) R (x, y). This shows that R is symmetric. Similarly, (x, y) R (u, v) and (u, v) R (a, b) ⇒ xv = yu and ub=va => xv a/u = yu a/u =>xv b/v = yu a/u => xb=ya xb = ya and hence (x, y) R (a, b). Thus, R
+is transitive. Thus, R is an equivalence relation.</p>
+</div>
+
+
+
+<h2 id="conclusion">Summary</h2>
+    <ul>
+      <li>sin⁻¹ x should not be confused with (sin x)⁻¹. In fact (sin x)⁻¹ = 1/sin x and similarly for other trigonometric functions.</li>
+      <li>The value of an inverse trigonometric functions which lies in its principal value branch is called the principal value of that inverse trigonometric functions.</li>
+      <li>For suitable values of domain, we havey = sin–1 x ⇒ x = sin y</li>
+      
+    </ul>
+
+  <h2>Historical Note</h2>
+    <p>
+      A matrix is an ordered rectangular array of numbers or functions.A matrix having m rows and n columns is called a matrix of order m × n.[aij]
+m × 1 is a column matrix.[aij]1 × n is a row matrix.[aij].An m × n matrix is a square matrix if m = n.A = [aij]
+m × m is a diagonal matrix if aij = 0, when i ≠ j.
+
+     </p>
+     <p>
+(A + B) + C = A + (B + C), where A, B and C are of same order.<br/>
+k(A + B) = kA + kB, where A and B are of same order, k is constant.<br/>
+(k + l) A = kA + lA, where k and l are constant.
+</p>
+<p> A is a symmetric matrix if A′ = A.<br/>
+A is a skew symmetric matrix if A′ = –A.<br/>
+Any square matrix can be represented as the sum of a symmetric and a
+skew symmetric matrix.<br/>
+If A and B are two square matrices such that AB = BA = I, then B is the
+inverse matrix of A and is denoted by A–1 and A is the inverse of B.
+Inverse of a square matrix, if it exists, is unique.<br/>
+</p>
+    </body>
+
+</html>

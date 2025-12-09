@@ -1,0 +1,234 @@
+:root {
+  --bg: #f2f4f8;
+  --card: #ffffff;
+  --accent: #5a4fcf;
+  --text: #0b1220;
+  --muted: #667085;
+  --ring: rgba(90,79,207,.35);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial; }
+
+.page {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 24px;
+  padding: 24px;
+  min-height: 100vh;
+}
+
+/* Left calendar card */
+.calendar-card {
+  background: #1f232e;
+  color: #e6e6f0;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.25);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.calendar-header button {
+  background: #fff;
+  color: #1f232e;
+  border: none;
+  border-radius: 12px;
+  padding: 8px 12px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+
+.day-label { font-weight: 600; font-size: 14px; opacity: .9; }
+.month-label { font-weight: 700; font-size: 18px; }
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.calendar-grid .cell {
+  aspect-ratio: 1/1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  position: relative;
+}
+
+.calendar-grid .cell.past,
+.calendar-grid .cell.today {
+  color: #fff;
+  background: rgba(255,255,255,.04);
+  border: 1px dashed rgba(255,255,255,.15);
+}
+
+.calendar-grid .cell.today {
+  outline: 3px solid #21d0ff;
+  outline-offset: -3px;
+}
+
+.calendar-grid .cell.future {
+  color: #aab0c0;
+  cursor: not-allowed;
+}
+
+.calendar-grid .cell:hover.past { outline: 2px solid #5dd6ff; }
+.calendar-grid .cell:hover.future { outline: 2px dashed #778; }
+
+.legend { margin-top: 12px; font-size: 12px; opacity: .9; display:flex; gap:16px; align-items:center; }
+.legend .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; margin-right: 6px; }
+.legend .dot.past { background: #21d0ff; }
+.legend .dot.future { background: #999; }
+.legend .dot.has-topic { background: #ff4d4f; }
+
+/* topic dot inside cells */
+.cell .topic-dot {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ff4d4f;
+  opacity: .95;
+}
+.cell.future .topic-dot { opacity: .45; }
+
+/* Right content */
+.content {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.08);
+}
+
+.content h1 {
+  margin: 0 0 6px 0;
+  font-size: 28px;
+}
+
+.date-display {
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #dfe3f0;
+}
+
+.topics { display: grid; gap: 16px; }
+
+.topic-card {
+  border: 1px solid #e3e8f8;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(28,67,145,.08);
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.topic-title {
+  background: #eef3ff;
+  color: #3b3f66;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.actions { display: flex; gap: 10px; }
+.pill {
+  border: 1px solid #c8cff6;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #fff;
+  cursor: pointer;
+}
+.pill:hover { box-shadow: 0 0 0 4px var(--ring); }
+.empty {
+  padding: 18px;
+  color: var(--muted);
+  border: 1px dashed #c9cde0;
+  border-radius: 12px;
+  background: #fafbff;
+}
+.locked { color: #c05621; }
+
+.subjects {
+  display: grid;
+  gap: 16px;
+}
+
+.subject-card {
+  border: 1px solid #e3e8f8;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(28,67,145,.08);
+  background: var(--card);
+}
+
+.subject-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.subject-name {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--text);
+  background: #eef3ff;
+  padding: 6px 10px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.topic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid #edf2ff;
+}
+
+.topic-row:first-child { 
+  border-top: 0; 
+}
+
+.topic-chip {
+  background: #eef3ff;
+  color: #3b3f66;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* Completed Pop Quiz button style */
+.pill.completed {
+  background: #16a34a;
+  border-color: #16a34a;
+  color: #fff;
+  cursor: default;
+  box-shadow: none;
+}
+.pill.completed:hover {
+  box-shadow: none;
+}
+

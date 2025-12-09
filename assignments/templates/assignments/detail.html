@@ -1,0 +1,223 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Assignment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <style>
+    :root{
+      --bg:#0f172a; --card:#111827; --border:#1f2937; --muted:#94a3b8; --text:#e5e7eb;
+      --ok:#34d399; --warn:#fbbf24; --err:#f87171; --link:#60a5fa; --accent:#22d3ee; --violet:#a78bfa;
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0; background: var(--bg); color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+    header{
+      padding:16px 20px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .hgroup h1{ margin:0; font-size:20px; }
+    .hgroup .meta{ margin-top:4px; color:var(--muted); font-size:13px; }
+    .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+    .chip{
+      border:1px solid var(--border); border-radius:999px; padding:3px 10px; font-size:12px;
+      background: rgba(255,255,255,.03);
+    }
+    .chip.ok{ color:var(--ok); border-color: rgba(52,211,153,.35); }
+    .chip.warn{ color:var(--warn); border-color: rgba(251,191,36,.35); }
+    .chip.err{ color:var(--err); border-color: rgba(248,113,113,.35); }
+    .chip.info{ color:#93c5fd; border-color:#243b5e; }
+
+    main.container{ max-width: 1000px; margin:0 auto; padding:18px; }
+
+    .panel{
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius:14px;
+      padding:14px;
+      margin: 12px 0;
+    }
+
+    .q-head{ display:flex; gap:12px; align-items:flex-start; }
+    .q-chip{
+      background: #0b1220; color: var(--accent);
+      border:1px solid #183047; padding:4px 10px; border-radius:999px; font-size:12px;
+    }
+    .q-text{ white-space: pre-wrap; line-height:1.5 }
+
+    .rowline{ height:1px; background: linear-gradient(90deg, transparent, #223047, transparent); margin:10px 0; }
+
+    .u-wrap{ display:flex; gap:14px; flex-wrap: wrap; margin-top:12px; }
+    .drop{
+      flex:1 1 360px; min-height:120px; background: rgba(255,255,255,.02); border:2px dashed #243045;
+      border-radius:14px; display:flex; align-items:center; justify-content:center; padding:14px;
+      text-align:center; color:var(--muted); transition: border-color .15s, background .15s;
+    }
+    .drop.dragover{ background: rgba(34,211,238,.06); border-color: var(--accent); color: var(--text); }
+
+    .controls{ display:flex; align-items:center; gap:10px; flex-wrap: wrap; }
+    .btn{
+      appearance:none; border:1px solid #2b3b57; color:#e6f6ff;
+      background: linear-gradient(180deg, rgba(34,211,238,.16), rgba(167,139,250,.12));
+      padding: 10px 14px; border-radius:10px; cursor:pointer; font-weight:600; text-decoration:none;
+    }
+    .btn:disabled{ opacity:.6; cursor:not-allowed; }
+    .btn-danger{ border-color:#4c2327; background: linear-gradient(180deg, rgba(248,113,113,.2), rgba(248,113,113,.08)); }
+    .btn-plain{ border-color:#233146; background: rgba(255,255,255,.03); }
+
+    .columns{ display:grid; grid-template-columns: 1fr; gap:12px; margin-top:14px; }
+    .subpanel{ background: rgba(255,255,255,.02); border:1px solid var(--border); border-radius:12px; padding:12px; }
+    .subpanel h3{ margin:0 0 6px 0; font-size:14px; letter-spacing:.2px; color:#dbeafe; }
+    .mono{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      white-space: pre-wrap; overflow-wrap:anywhere; line-height:1.45;
+      background: rgba(10,16,28,.5); border:1px dashed #22304a; border-radius:10px; padding:10px; min-height:66px;
+    }
+    .hint{ color:var(--muted); font-size:13px; }
+    .error{ color:var(--err); font-weight:600; }
+    .okline{ color:var(--ok); font-weight:600; }
+
+    .toolbar{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin: 8px 0 4px 0;
+    }
+    .spacer{ flex:1; }
+    .pill{ padding:4px 10px; border-radius:999px; font-size:12px; border:1px solid var(--border); }
+
+    @media (max-width: 700px){
+      .u-wrap{ flex-direction: column; }
+      .drop{ min-height: 100px; }
+    }
+  </style>
+
+  <script defer src="{% static 'assignments/detail.js' %}"></script>
+</head>
+<body>
+  <header>
+    <div class="hgroup">
+      <h1 id="aTitle">Assignment</h1>
+      <div class="meta" id="aMeta">Loading…</div>
+      <div class="chips" id="aChips"></div>
+    </div>
+    <div class="toolbar">
+      <span id="aWindow" class="pill">—</span>
+      <span class="spacer"></span>
+      <button id="btnFinalize" class="btn">Submit Assignment</button>
+    </div>
+  </header>
+
+  <!-- assignment_id provided as a data- attribute (no template vars inside JS) -->
+  <main id="assignmentRoot" class="container" data-assignment-id="{{ assignment_id|default:0 }}">
+    <section class="panel">
+      <div id="aNotice" class="hint">Fetching questions…</div>
+    </section>
+
+    <div id="qWrap"></div>
+  </main>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Assignment</title>
+  <link rel="stylesheet" href="{% static 'assignments/detail.css' %}">
+  <style>
+    /* Small defaults in case detail.css isn’t loaded */
+    :root{
+      --bg:#0f172a;--card:#111827;--muted:#94a3b8;--text:#e5e7eb;
+      --accent:#22d3ee;--violet:#a78bfa;--border:#1f2937;--danger:#f87171;--ok:#34d399;
+    }
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    header{max-width:980px;margin:16px auto 8px;padding:0 12px}
+    h1{margin:0 0 4px;font-weight:700}
+    .muted{color:var(--muted)}
+    .badge{display:inline-block;border:1px solid #193146;background:#0b1220;color:var(--accent);
+           border-radius:999px;padding:3px 8px;font-size:12px;margin-right:8px}
+    .container{max-width:980px;margin:0 auto;padding:0 12px 24px}
+    .status-line{display:flex;gap:10px;align-items:center;margin:6px 0 16px}
+    .status-chip{border:1px solid var(--border);border-radius:10px;padding:4px 8px}
+    .status-open{color:#0ea5e9}
+    .status-locked{color:#eab308}
+    .status-submitted{color:var(--ok)}
+    .grid{display:grid;gap:14px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);
+          border:1px solid var(--border);border-radius:14px;padding:14px}
+    .row{display:flex;gap:10px;align-items:flex-start}
+    .q-chip{background:#0b1220;border:1px solid #193146;color:var(--violet);
+            border-radius:999px;padding:4px 10px;font-size:12px;white-space:nowrap}
+    .q-text{white-space:pre-wrap}
+    .sep{height:1px;background:linear-gradient(90deg,transparent,#213045,transparent);margin:10px 0}
+    .flex{display:flex;gap:10px;flex-wrap:wrap}
+    .drop{flex:1 1 360px;min-height:110px;border:2px dashed #243045;border-radius:12px;
+          display:flex;align-items:center;justify-content:center;color:var(--muted)}
+    .drop.dragover{border-color:var(--accent);background:rgba(34,211,238,.06);color:var(--text)}
+    .btn{appearance:none;border:1px solid #2b3b57;border-radius:10px;padding:9px 12px;
+         background:linear-gradient(180deg,rgba(34,211,238,.16),rgba(167,139,250,.12));
+         color:#e6f6ff;font-weight:600;cursor:pointer}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .meta{font-size:12px;color:var(--muted)}
+    .panel{border:1px solid var(--border);border-radius:10px;padding:10px;background:rgba(255,255,255,.02)}
+    .panel h3{margin:0 0 6px;font-size:13px}
+    .mono{font-family:ui-monospace,Menlo,Consolas,monospace;border:1px dashed #20314b;border-radius:8px;
+          padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:60px;background:rgba(9,14,26,.6)}
+    .error{color:var(--danger);font-weight:600}
+    .ok{color:var(--ok);font-weight:600}
+    .hidden{display:none}
+    .pill{border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;color:var(--muted)}
+    .pill-ok{color:var(--ok);border-color:#1d3b2f}
+    .pill-warn{color:#f59e0b;border-color:#3d2f1a}
+    .pill-bad{color:#ef4444;border-color:#412022}
+    .spinner{width:16px;height:16px;border-radius:50%;border:2px solid #27405b;border-top-color:var(--accent);
+             display:inline-block;animation:spin 1s linear infinite;vertical-align:-3px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge" id="hdrSubject">Subject</span>
+    <span class="badge" id="hdrChapter">Chapter</span>
+    <h1 id="hdrTitle">Assignment</h1>
+    <div class="muted" id="hdrDates"></div>
+    <div class="status-line">
+      <span class="status-chip" id="hdrOpen"></span>
+      <span class="status-chip" id="hdrSubmit"></span>
+    </div>
+  </header>
+
+  
+  <main class="container" data-assignment="{{ assignment_id }}">
+    <div class="grid" id="questionsGrid">
+      
+    </div>
+  </main>
+
+  <script src="{% static 'assignments/detail.js' %}" defer></script>
+</body>
+</html> -->

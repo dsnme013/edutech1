@@ -1,0 +1,434 @@
+{% load static %}
+{% load teacher_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Cache-Control" content="no-store" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTech – Unlock Your Potential</title>
+  <style>
+    /* --- Base --- */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      line-height: 1.6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    /* --- Navbar --- */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 40px;
+      background: rgba(44,62,80,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(52,152,219,0.3);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .brand {
+      display:flex; align-items:center; gap:10px; text-decoration:none;
+    }
+    .brand h2 {
+      font-size: 26px; font-weight: 600; color: #fff;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .nav-right { display: flex; gap: 16px; align-items: center; list-style: none; }
+    .nav-link {
+      color: #fff; text-decoration: none; cursor: pointer;
+      font-size: 16px; font-weight: 500; padding: 10px 18px;
+      border-radius: 25px; border: 2px solid transparent;
+      transition: all .3s ease;
+      display: inline-block;
+    }
+    .nav-link:hover {
+      background: rgba(52,152,219,0.2);
+      border-color: rgba(52,152,219,0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(52,152,219,0.3);
+    }
+    .pill {
+      display:inline-block; padding:6px 12px; border-radius:999px;
+      background: rgba(52,152,219,0.25); border: 1px solid rgba(52,152,219,0.45);
+      font-size: 13px; color:#eaf6ff;
+    }
+    .logout-btn {
+      background:none; border:none; padding:10px 18px; border-radius:25px;
+      color:#fff; font-size:16px; font-weight:500; cursor:pointer;
+      transition: all .3s ease;
+    }
+    .logout-btn:hover {
+      background: rgba(231,76,60,0.22);
+      border: 2px solid rgba(231,76,60,0.55);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(231,76,60,0.25);
+    }
+
+    /* --- Hero --- */
+    .welcome-container {
+      position: relative;
+      display: flex; align-items: center; justify-content: flex-start;
+      min-height: calc(100vh - 80px);
+      padding-left: 5%;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .background-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+      filter: grayscale(0.6) blur(0.5px);
+      z-index: -2;
+    }
+    .video-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.50) 50%, rgba(0,0,0,0.30) 100%);
+      z-index: -1;
+    }
+    .welcome-card {
+      max-width: 640px;
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+      padding: 3rem;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .title {
+      font-size: 3.2rem; font-weight: 800; margin-bottom: 0.6rem;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; text-shadow: none;
+    }
+    .subtitle { font-size: 1.4rem; font-weight: 600; opacity: 0.95; margin-bottom: 1rem; }
+    .description { font-size: 1.05rem; color: #e7e7f7; margin-bottom: 2rem; text-shadow: none; }
+    .cta-btn {
+      display: inline-block; padding: 1rem 2.2rem; border: none; border-radius: 50px;
+      font-size: 1.05rem; font-weight: 700; cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 10px 25px rgba(102,126,234,0.35);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      text-decoration: none;
+    }
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px rgba(102,126,234,0.5);
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    /* --- Reduced motion --- */
+    @media (prefers-reduced-motion: reduce) {
+      .background-video { display: none; }
+      .video-overlay { background: linear-gradient(135deg, #000000bf, #00000066); }
+    }
+
+    /* --- Responsive --- */
+    @media (max-width: 900px) {
+      .welcome-card { padding: 2rem; }
+      .title { font-size: 2.4rem; }
+      .subtitle { font-size: 1.2rem; }
+    }
+    @media (max-width: 680px) {
+      .navbar { padding: 16px 20px; }
+      .nav-right { gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .nav-link { font-size: 14px; padding: 8px 14px; }
+      .welcome-container { padding: 40px 4%; }
+      .title { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a class="brand" href="{% url 'public-home' %}" aria-label="Go to public home">
+      <h2>EduTech</h2>
+    </a>
+
+    <ul class="nav-right">
+      <!-- Greeting (if we can find student & class) -->
+      <li>
+        {% if request.user.is_authenticated and request.user.student %}
+          <span class="pill">
+            Hello, {{ request.user.student.full_name|default:request.user.username }} ·
+            Class {{ request.user.student.school_class.code }}
+          </span>
+        {% else %}
+          <span class="pill">Welcome</span>
+        {% endif %}
+      </li>
+
+      <!-- REAL link to the schedule page -->
+      <li><a class="nav-link" href="{% url 'student-schedule' %}">Today's Schedule</a></li>
+      <li><a class="nav-link" href="{% url 'assignments_page' %}">Assignments</a></li>
+      <li><a class="nav-link" href="#">Calendar</a></li>
+      <li><a class="nav-link" href="#">Progress</a></li>
+      <li><a class="nav-link" href="#">Message Bar</a></li>
+      <li><a class="nav-link" href="#">Notifications</a></li>
+      <li><a class="nav-link" href="#">Personalisation</a></li>
+
+      {# >>> ADD THIS: show Teacher link only for teacher accounts <<< #}
+      {% if request.user.is_authenticated and request.user|has_teacher %}
+        <li><a class="nav-link" href="{% url 'teacher_dashboard_page' %}">Teacher</a></li>
+      {% endif %}
+
+      <!-- Logout -->
+      <li>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="logout-btn" title="Logout">Logout</button>
+        </form>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Hero with background video -->
+  <section class="welcome-container">
+    <video class="background-video" autoplay muted loop playsinline aria-hidden="true" poster="">
+      <!-- Put your actual video files in /static/videos/ -->
+      <source src="{% static 'videos/AIVIDEO.mp4' %}" type="video/mp4" />
+      <source src="{% static 'videos/AIVIDEO.webm' %}" type="video/webm" />
+      <source src="{% static 'videos/AIVIDEO.ogg' %}" type="video/ogg" />
+      Your browser does not support the video tag.
+    </video>
+    <div class="video-overlay" aria-hidden="true"></div>
+
+    <!-- Foreground content -->
+    <div class="welcome-card">
+      <h1 class="title">Unlock Your Potential</h1>
+      <p class="subtitle">Transform Your Learning Journey</p>
+      <p class="description">
+        Step into a world of limitless possibilities. Our cutting-edge student dashboard combines
+        AI-powered insights, personalized learning paths, and smart analytics to accelerate your
+        academic success. Track your progress, master your schedule, and achieve extraordinary
+        results with tools designed for the future of education.
+      </p>
+      <!-- Button also links to schedule -->
+      <a class="cta-btn" href="{% url 'student-schedule' %}">Begin Your Journey</a>
+    </div>
+  </section>
+
+  <!-- Optional tiny script: hide video if it fails -->
+  <script>
+    (function () {
+      const vid = document.querySelector('.background-video');
+      if (!vid) return;
+      const hide = () => { vid.style.display = 'none'; };
+      vid.addEventListener('error', hide, { once: true });
+      vid.addEventListener('stalled', hide, { once: true });
+    })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTech – Unlock Your Potential</title>
+  <style>
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      line-height: 1.6;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+   
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 40px;
+      background: rgba(44,62,80,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid rgba(52,152,219,0.3);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .nav-left h2 {
+      font-size: 26px; font-weight: 600; color: #fff;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    .nav-right { display: flex; gap: 20px; align-items: center; list-style: none; }
+    .nav-link {
+      color: #fff; text-decoration: none; cursor: pointer;
+      font-size: 16px; font-weight: 500; padding: 10px 18px;
+      border-radius: 25px; border: 2px solid transparent;
+      transition: all .3s ease;
+      display: inline-block;
+    }
+    .nav-link:hover {
+      background: rgba(52,152,219,0.2);
+      border-color: rgba(52,152,219,0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(52,152,219,0.3);
+    }
+
+    
+    .welcome-container {
+      position: relative;
+      display: flex; align-items: center; justify-content: flex-start;
+      min-height: calc(100vh - 80px);
+      padding-left: 5%;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .background-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+      filter: grayscale(0.6) blur(0.5px);
+      z-index: -2;
+    }
+    .video-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.50) 50%, rgba(0,0,0,0.30) 100%);
+      z-index: -1;
+    }
+    .welcome-card {
+      max-width: 640px;
+      color: #fff;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+      padding: 3rem;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .title {
+      font-size: 3.2rem; font-weight: 800; margin-bottom: 0.6rem;
+      background: linear-gradient(135deg, #ff6b6b 0%, #ffd93d 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; text-shadow: none;
+    }
+    .subtitle { font-size: 1.4rem; font-weight: 600; opacity: 0.95; margin-bottom: 1rem; }
+    .description { font-size: 1.05rem; color: #e7e7f7; margin-bottom: 2rem; text-shadow: none; }
+    .cta-btn {
+      display: inline-block; padding: 1rem 2.2rem; border: none; border-radius: 50px;
+      font-size: 1.05rem; font-weight: 700; cursor: pointer; color: #fff;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 10px 25px rgba(102,126,234,0.35);
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+      text-decoration: none;
+    }
+    .cta-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 35px rgba(102,126,234,0.5);
+      background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    }
+
+    
+    @media (prefers-reduced-motion: reduce) {
+      .background-video { display: none; }
+      .video-overlay { background: linear-gradient(135deg, #000000bf, #00000066); }
+    }
+
+    
+    @media (max-width: 900px) {
+      .welcome-card { padding: 2rem; }
+      .title { font-size: 2.4rem; }
+      .subtitle { font-size: 1.2rem; }
+    }
+    @media (max-width: 680px) {
+      .navbar { padding: 16px 20px; }
+      .nav-right { gap: 10px; flex-wrap: wrap; justify-content: center; }
+      .nav-link { font-size: 14px; padding: 8px 14px; }
+      .welcome-container { padding: 40px 4%; }
+      .title { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  
+  <nav class="navbar">
+    <div class="nav-left"><h2>Edutech</h2></div>
+    <ul class="nav-right">
+      
+      <li><a class="nav-link" href="{% url 'student-schedule' %}">Today's Schedule</a></li>
+      <li><a class="nav-link" href="#">Assignments</a></li>
+      <li><a class="nav-link" href="#">Calendar</a></li>
+      <li><a class="nav-link" href="#">Progress</a></li>
+      <li><a class="nav-link" href="#">Message Bar</a></li>
+      <li><a class="nav-link" href="#">Notifications</a></li>
+      <li><a class="nav-link" href="#">Personalisation</a></li>
+      
+      <li>
+        <form action="{% url 'logout' %}" method="post" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="nav-link" style="background:none;border:none;">Logout</button>
+        </form>
+      </li>
+    </ul>
+  </nav>
+
+  
+  <section class="welcome-container">
+    <video class="background-video" autoplay muted loop playsinline aria-hidden="true" poster="">
+      
+      <source src="{% static 'videos/AIVIDEO.mp4' %}" type="video/mp4" />
+      <source src="{% static 'videos/AIVIDEO.webm' %}" type="video/webm" />
+      <source src="{% static 'videos/AIVIDEO.ogg' %}" type="video/ogg" />
+      Your browser does not support the video tag.
+    </video>
+    <div class="video-overlay" aria-hidden="true"></div>
+
+    
+    <div class="welcome-card">
+      <h1 class="title">Unlock Your Potential</h1>
+      <p class="subtitle">Transform Your Learning Journey</p>
+      <p class="description">
+        Step into a world of limitless possibilities. Our cutting-edge student dashboard combines
+        AI-powered insights, personalized learning paths, and smart analytics to accelerate your
+        academic success. Track your progress, master your schedule, and achieve extraordinary
+        results with tools designed for the future of education.
+      </p>
+      
+      <a class="cta-btn" href="{% url 'student-schedule' %}">Begin Your Journey</a>
+    </div>
+  </section>
+
+  
+  <script>
+    (function () {
+      const vid = document.querySelector('.background-video');
+      if (!vid) return;
+      const hide = () => { vid.style.display = 'none'; };
+      vid.addEventListener('error', hide, { once: true });
+      vid.addEventListener('stalled', hide, { once: true });
+    })();
+  </script>
+</body>
+</html> -->

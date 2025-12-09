@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teaching Schedule</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            min-height:100vh;
+            padding:20px;
+        }
+        .container{
+            max-width:1400px;margin:0 auto;
+            background:rgba(255,255,255,0.95);
+            border-radius:20px;overflow:hidden;
+            box-shadow:0 20px 40px rgba(0,0,0,0.1);
+        }
+        .header{
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            color:#fff;text-align:center;padding:30px;
+        }
+        .header h1{font-size:2.2rem;margin-bottom:6px;font-weight:400;}
+        .header p{font-size:1rem;opacity:0.9;margin:0;}
+        .action-buttons{
+            display:flex;justify-content:center;gap:12px;
+            flex-wrap:wrap;margin-top:18px;
+        }
+        .action-btn{
+            background:#458ea4;color:#fff;
+            border:2px solid #764ba2;
+            padding:8px 16px;border-radius:20px;
+            cursor:pointer;font-size:0.85rem;font-weight:600;
+            transition:all 0.3s ease;
+            backdrop-filter:blur(10px);
+        }
+        .action-btn:hover{
+            background:rgba(255,255,255,0.25);
+            border-color:rgba(255,255,255,0.7);
+            transform:translateY(-1px);
+            box-shadow:0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .calendar-header{
+            display:flex;justify-content:space-between;align-items:center;
+            padding:16px 24px;background:#f8f9fa;border-bottom:1px solid #e9ecef;
+        }
+        .calendar-header h2{margin:0;font-size:1.3rem;font-weight:600;}
+        .nav-btn{
+            background:#007bff;color:#fff;border:none;
+            width:40px;height:40px;border-radius:8px;
+            cursor:pointer;display:flex;align-items:center;justify-content:center;
+            font-size:20px;transition:all 0.2s;
+            text-decoration:none;
+        }
+        .nav-btn:hover{transform:translateY(-1px);}
+
+        .calendar{
+            display:grid;grid-template-columns:repeat(7,1fr);
+            gap:1px;background:#dee2e6;margin:0;
+        }
+        .day-header{
+            background:#495057;color:#fff;
+            padding:10px;text-align:center;
+            font-weight:600;font-size:0.8rem;
+        }
+        .day{
+            background:#fff;min-height:110px;
+            padding:6px;position:relative;
+            border:1px solid #e9ecef;
+            font-size:0.8rem;
+        }
+        .day.not-in-month{background:#f3f4f6;color:#9ca3af;}
+        .day-number{font-weight:600;color:#495057;margin-bottom:4px;}
+        .topic{
+            background:#28a745;color:#fff;border:none;
+            padding:4px 6px;border-radius:12px;
+            font-size:0.7rem;cursor:pointer;width:100%;
+            margin-bottom:3px;transition:all 0.2s;
+            text-align:left;line-height:1.2;
+        }
+        .topic:hover{
+            background:#218838;transform:translateY(-1px);
+            box-shadow:0 2px 4px rgba(0,0,0,0.2);
+        }
+        .holiday{background:#ffe5e5;}
+        .holiday-name{
+            font-size:0.7rem;color:#b91c1c;
+        }
+        .holiday-label{
+            background:#dc3545;color:#fff;
+            padding:2px 5px;border-radius:3px;
+            font-size:0.7rem;position:absolute;top:5px;right:5px;
+        }
+        .sunday-label{
+            background:#007bff;color:#fff;
+            padding:2px 5px;border-radius:3px;
+            font-size:0.7rem;position:absolute;bottom:4px;left:4px;
+        }
+
+        .modal{
+            display:none;position:fixed;z-index:1000;
+            left:0;top:0;width:100%;height:100%;
+            background:rgba(0,0,0,0.5);backdrop-filter:blur(5px);
+        }
+        .modal-content{
+            background:#fefefe;margin:5% auto;padding:0;
+            border-radius:15px;width:90%;max-width:600px;
+            max-height:90vh;overflow-y:auto;
+            box-shadow:0 20px 40px rgba(0,0,0,0.3);
+        }
+        .modal-header{
+            background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+            color:#fff;padding:16px 24px;display:flex;
+            justify-content:space-between;align-items:center;
+            border-radius:15px 15px 0 0;
+        }
+        .modal-body{padding:18px;}
+        .close{
+            color:#fff;font-size:24px;font-weight:bold;
+            cursor:pointer;background:none;border:none;
+            width:30px;height:30px;border-radius:50%;
+            display:flex;align-items:center;justify-content:center;
+        }
+        .close:hover{background:rgba(255,255,255,0.2);}
+        table{width:100%;border-collapse:collapse;font-size:0.85rem;margin-top:10px;}
+        th,td{border:1px solid #e5e7eb;padding:6px;text-align:left;}
+        th{background:#f3f4f6;}
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Teaching Schedule</h1>
+        <p>Class & Subject specific annual plan</p>
+        <div class="action-buttons">
+            <button class="action-btn" onclick="openModal('extendModal')">📈 Extend Topic</button>
+            <button class="action-btn" onclick="openModal('holidayModal')">🏖️ Add Holiday</button>
+            <button class="action-btn" onclick="openModal('rescheduleModal')">🔄 Reschedule</button>
+            <button class="action-btn" onclick="openModal('deleteModal')">🗑️ Delete / Restore</button>
+        </div>
+    </div>
+
+    <!-- Month + Year quick form (keeps class & subject in query) -->
+    <form method="get" style="display:flex;gap:10px;align-items:center;justify-content:center;margin:12px 0;">
+        <input type="hidden" name="class_id" value="{{ class_id }}">
+        <input type="hidden" name="subject_id" value="{{ subject_id }}">
+
+        <label for="month">Month:</label>
+        <input type="number" name="month" id="month" min="1" max="12" value="{{ month }}" style="width:60px;">
+        <label for="year">Year:</label>
+        <input type="number" name="year" id="year" value="{{ year }}" min="2000" max="2100" style="width:80px;">
+        <button type="submit" class="nav-btn">Go</button>
+    </form>
+
+    <div class="calendar-header">
+        <a href="?month={{ prev_month }}&year={{ prev_year }}&class_id={{ class_id }}&subject_id={{ subject_id }}" class="nav-btn">&#8249;</a>
+        <h2>{{ month_name }} {{ year }}</h2>
+        <a href="?month={{ next_month }}&year={{ next_year }}&class_id={{ class_id }}&subject_id={{ subject_id }}" class="nav-btn">&#8250;</a>
+    </div>
+
+    <div class="calendar">
+        <!-- weekday headers -->
+        <div class="day-header">MON</div>
+        <div class="day-header">TUE</div>
+        <div class="day-header">WED</div>
+        <div class="day-header">THU</div>
+        <div class="day-header">FRI</div>
+        <div class="day-header">SAT</div>
+        <div class="day-header">SUN</div>
+
+        {% for day in calendar_data %}
+            <div class="day{% if not day.in_month %} not-in-month{% endif %}{% if day.is_holiday %} holiday{% endif %}">
+                <div class="day-number">{{ day.day }}</div>
+
+                {% if day.is_holiday %}
+                    <div class="holiday-name">{{ day.holiday_name }}</div>
+                    <div class="holiday-label">Holiday</div>
+                {% endif %}
+
+                {% for topic in day.topics %}
+                    <div class="topic">{{ topic.title }}</div>
+                {% endfor %}
+
+                {% if day.date|date:'l' == 'Sunday' %}
+                    <div class="sunday-label">Sunday</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modals (same as your previous ones, but using context vars) -->
+
+<div id="extendModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Extend Topic</h2>
+      <button class="close" onclick="closeModal('extendModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form method="post" action="{% url 'extend_topic' %}">
+        {% csrf_token %}
+        <label for="topic_id">Select Topic:</label>
+        <select id="topic_id" name="topic_id">
+          {% for topic in active_topics %}
+            <option value="{{ topic.id }}">{{ topic.title }}</option>
+          {% endfor %}
+        </select>
+        <label for="extend_days">Extend for how many days?</label>
+        <input type="number" id="extend_days" name="extend_days" min="1" required>
+        <button type="submit" class="action-btn" style="margin-top:8px;">Apply Extension</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="holidayModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add Holiday</h2>
+      <button class="close" onclick="closeModal('holidayModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form method="post" action="{% url 'add_holiday' %}">
+        {% csrf_token %}
+        <div>
+          <label for="holiday_date">Select Date:</label>
+          <input type="date" id="holiday_date" name="holiday_date" required>
+        </div>
+        <div>
+          <label for="holiday_name">Reason for Holiday:</label>
+          <textarea name="holiday_name" id="holiday_name" rows="3" required></textarea>
+        </div>
+        <button type="submit" class="action-btn" style="margin-top:8px;">Add Holiday</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="rescheduleModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Reschedule Topic</h2>
+      <button class="close" onclick="closeModal('rescheduleModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <form method="post" action="{% url 'reschedule_topic' %}">
+        {% csrf_token %}
+        <div>
+          <label for="from_date">From Date:</label>
+          <input type="date" id="from_date" name="from_date" required>
+        </div>
+        <div>
+          <label for="to_date">To Date:</label>
+          <input type="date" id="to_date" name="to_date" required>
+        </div>
+        <div>
+          <label for="action">Action:</label>
+          <select name="action" id="action" required>
+            <option value="swap">Swap</option>
+          </select>
+        </div>
+        <button type="submit" class="action-btn" style="margin-top:8px;">Reschedule</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="deleteModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Manage Topics</h2>
+      <button class="close" onclick="closeModal('deleteModal')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <h3>Active Topics</h3>
+      <table>
+        <thead>
+          <tr><th>Title</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for topic in active_topics %}
+          <tr>
+            <td>{{ topic.title }}</td>
+            <td>{{ topic.scheduled_date }}</td>
+            <td>
+              <form method="post" action="{% url 'delete_topic' topic.id %}">
+                {% csrf_token %}
+                <button type="submit" class="action-btn">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No topics.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:14px;">Deleted Topics</h3>
+      <table>
+        <thead>
+          <tr><th>Title</th><th>Date</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+        {% for topic in deleted_topics %}
+          <tr>
+            <td>{{ topic.title }}</td>
+            <td>{{ topic.scheduled_date }}</td>
+            <td>
+              <form method="post" action="{% url 'restore_topic' topic.id %}">
+                {% csrf_token %}
+                <button type="submit" class="action-btn">Restore</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">No deleted topics.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+    function openModal(id){ document.getElementById(id).style.display='block'; }
+    function closeModal(id){ document.getElementById(id).style.display='none'; }
+
+    window.addEventListener('click', function(e){
+        ['extendModal','holidayModal','rescheduleModal','deleteModal'].forEach(function(id){
+            const el = document.getElementById(id);
+            if (e.target === el){ closeModal(id); }
+        });
+    });
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teaching Schedule</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            background-color: #458ea4;
+            border-color: #764ba2;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #dee2e6;
+            margin: 0;
+        }
+
+        .day-header {
+            background: #495057;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .day {
+            background: white;
+            min-height: 120px;
+            padding: 8px;
+            position: relative;
+            border: 1px solid #e9ecef;
+        }
+
+        .day-number {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .topic {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 4px;
+            transition: all 0.3s;
+            text-align: center;
+            line-height: 1.2;
+            position: relative;
+        }
+
+        .topic:hover {
+            background: #218838;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .holiday {
+            background-color: #ffe5e5;
+        }
+
+        .holiday-label {
+            background-color: #dc3545;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            position: absolute;
+            top: 5px;
+            right: 5px;
+        }
+
+        .holiday-name {
+            font-size: 0.8rem;
+            margin-top: 4px;
+        }
+
+        .sunday-label {
+            background-color: #007bff;
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.7rem;
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-body {
+            padding: 20px 30px 30px;
+        }
+
+        .modal-body form > div {
+            margin-bottom: 12px;
+        }
+
+        .modal-body label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .modal-body input,
+        .modal-body select,
+        .modal-body textarea {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #d1d5db;
+            font-size: 0.9rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid #e5e7eb;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Teaching Schedule</h1>
+        <p>
+            {% if school_class %}Class {{ school_class.code }}{% endif %}
+            {% if subject_obj %} • {{ subject_obj.name }}{% endif %}
+        </p>
+        <div class="action-buttons">
+            <button class="action-btn" onclick="openExtendModal()">📈 Extend Topic</button>
+            <button class="action-btn" onclick="openHolidayModal()">🏖️ Add Holiday</button>
+            <button class="action-btn" onclick="openRescheduleModal()">🔄 Reschedule</button>
+            <button class="action-btn" onclick="openDeleteModal()">🗑️ Delete</button>
+        </div>
+    </div>
+
+    
+    <div class="calendar-header">
+        <a href="?month={{ prev_month }}&year={{ prev_year }}&class_id={{ class_id }}&subject_id={{ subject_id }}" class="nav-btn">&#8249;</a>
+        <div class="month-display">
+            <h2 class="month-title">{{ month_name }} {{ year }}</h2>
+        </div>
+        <a href="?month={{ next_month }}&year={{ next_year }}&class_id={{ class_id }}&subject_id={{ subject_id }}" class="nav-btn">&#8250;</a>
+    </div>
+
+    <div class="calendar" id="calendar">
+        
+        <div class="day-header">MON</div>
+        <div class="day-header">TUE</div>
+        <div class="day-header">WED</div>
+        <div class="day-header">THU</div>
+        <div class="day-header">FRI</div>
+        <div class="day-header">SAT</div>
+        <div class="day-header">SUN</div>
+
+        {% for day in calendar_data %}
+            <div class="day{% if not day.in_month %} not-in-month{% endif %}{% if day.is_holiday %} holiday{% endif %}">
+                <div class="day-number">{{ day.day }}</div>
+
+                {% if day.is_holiday %}
+                    <div class="holiday-name">{{ day.holiday_name }}</div>
+                    <div class="holiday-label">Holiday</div>
+                {% endif %}
+
+                {% for topic in day.topics %}
+                    <div class="topic">{{ topic.title }}</div>
+                {% endfor %}
+
+                {% if day.date|date:"l" == "Sunday" %}
+                    <div class="sunday-label">Sunday</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+
+<div id="extendModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Extend Topic</h2>
+            <button class="close" onclick="closeModal('extendModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form method="POST" action="{% url 'extend_topic' %}">
+                {% csrf_token %}
+                <div>
+                    <label for="topic_id">Select Topic:</label>
+                    <select id="topic_id" name="topic_id">
+                        {% for topic in active_topics %}
+                            <option value="{{ topic.id }}">{{ topic.title }} ({{ topic.scheduled_date }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="extend_days">Extend for how many days?</label>
+                    <input type="number" id="extend_days" name="extend_days" min="1" required />
+                </div>
+
+                <button type="submit" class="action-btn">Apply Extension</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div id="holidayModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Add Holiday</h2>
+            <button class="close" onclick="closeModal('holidayModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form method="POST" action="{% url 'add_holiday' %}">
+                {% csrf_token %}
+                <div>
+                    <label for="holiday_date">Select Date:</label>
+                    <input type="date" id="holiday_date" name="holiday_date" required />
+                </div>
+
+                <div>
+                    <label for="holiday_name">Reason for Holiday:</label>
+                    <textarea name="holiday_name" id="holiday_name" rows="4" required></textarea>
+                </div>
+
+                <button type="submit" class="action-btn">Add Holiday</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div id="rescheduleModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Reschedule Topic</h2>
+            <button class="close" onclick="closeModal('rescheduleModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form method="POST" action="{% url 'reschedule_topic' %}">
+                {% csrf_token %}
+                <div>
+                    <label for="from_date">From Date:</label>
+                    <input type="date" id="from_date" name="from_date" required>
+                </div>
+                <div>
+                    <label for="to_date">To Date:</label>
+                    <input type="date" id="to_date" name="to_date" required>
+                </div>
+                <div>
+                    <label for="action">Action:</label>
+                    <select name="action" id="action" required>
+                        <option value="swap">Swap</option>
+                    </select>
+                </div>
+                <button type="submit" class="action-btn">Reschedule</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Manage Topics</h2>
+            <button class="close" onclick="closeModal('deleteModal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <h3>Active Topics</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Scheduled Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for topic in active_topics %}
+                    <tr>
+                        <td>{{ topic.title }}</td>
+                        <td>{{ topic.scheduled_date }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'delete_topic' topic.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No active topics.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <h3 style="margin-top:16px;">Deleted Topics</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Scheduled Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for topic in deleted_topics %}
+                    <tr>
+                        <td>{{ topic.title }}</td>
+                        <td>{{ topic.scheduled_date }}</td>
+                        <td>
+                            <form method="POST" action="{% url 'restore_topic' topic.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn">Restore</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No deleted topics.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openExtendModal() {
+        document.getElementById('extendModal').style.display = 'block';
+    }
+
+    function openHolidayModal() {
+        document.getElementById('holidayModal').style.display = 'block';
+    }
+
+    function openRescheduleModal() {
+        document.getElementById('rescheduleModal').style.display = 'block';
+    }
+
+    function openDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    // Close any modal when clicking outside of it
+    window.addEventListener('click', function (e) {
+        ['extendModal', 'holidayModal', 'rescheduleModal', 'deleteModal'].forEach(function (id) {
+            const modal = document.getElementById(id);
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teaching Schedule</title>
+    <style>
+        /* Styles remain the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            background-color: #458ea4;
+            border-color: #764ba2;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Calendar styles */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.3s;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background: #dee2e6;
+            margin: 0;
+        }
+
+        .day-header {
+            background: #495057;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .day {
+            background: white;
+            min-height: 120px;
+            padding: 8px;
+            position: relative;
+            border: 1px solid #e9ecef;
+        }
+
+        .day-number {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 8px;
+        }
+
+        .topic {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 4px;
+            transition: all 0.3s;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .topic:hover {
+            background: #218838;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Modal styles for class and subject selection */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Teaching Schedule</h1>
+        <p>Class and Subject-specific Schedule</p>
+        <div class="action-buttons">
+            <button class="action-btn" onclick="openClassSubjectModal()">📅 Select Class & Subject</button>
+        </div>
+    </div>
+
+    
+    <div id="classSubjectModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Class and Subject</h2>
+                <button class="close" onclick="closeModal('classSubjectModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="classSubjectForm">
+                    <div>
+                        <label for="class_id">Class:</label>
+                        <select id="class_id" name="class_id">
+                            
+                        </select>
+                    </div>
+                    <div>
+                        <label for="subject_id">Subject:</label>
+                        <select id="subject_id" name="subject_id">
+                            
+                        </select>
+                    </div>
+                    <button type="submit" class="action-btn">Show Calendar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    
+    <div class="calendar-header">
+        <a href="?month={{ prev_month }}&year={{ prev_year }}&class_id={{ class_id }}&subject_id={{ subject_id }}" class="nav-btn">&#8249;</a>
+        <div class="month-display">
+            <h2 class="month-title">{{ month_name }} {{ year }}</h2>
+        </div>
+        <a href="?month={{ next_month }}&year={{ next_year }}&class_id={{ class_id }}&subject_id={{ subject_id }}" class="nav-btn">&#8250;</a>
+    </div>
+
+    <div class="calendar" id="calendar">
+        
+        {% for day in calendar_data %}
+            <div class="day{% if not day.in_month %} not-in-month{% endif %}{% if day.is_holiday %} holiday{% endif %}">
+                <div class="day-number">{{ day.day }}</div>
+
+                {% if day.is_holiday %}
+                <div class="holiday-name">{{ day.holiday_name }}</div>
+                {% endif %}
+
+                {% for topic in day.topics %}
+                    <div class="topic">{{ topic.title }}</div>
+                {% endfor %}
+                {% if day.is_holiday %}
+                    <div class="holiday-label">{{ holidays_by_date.day.date.description|default:"Holiday" }}</div>
+                {% endif %}
+                {% if day.date|date:"l" == "Sunday" %}
+                    <div class="sunday-label">Sunday</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // CSRF Token retrieval from the cookie
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // CSRF token value retrieved
+    const csrftoken = getCookie('csrftoken');
+
+    // Open the class and subject selection modal
+    function openClassSubjectModal() {
+        document.getElementById('classSubjectModal').style.display = 'block';
+        fetchClassesAndSubjects();
+    }
+
+    // Close the modal
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    // Fetch classes and subjects from the backend
+    async function fetchClassesAndSubjects() {
+        const res = await fetch('/teacher/annual-schedule/classes-and-subjects/');
+        const data = await res.json();
+
+        // Populate the classes dropdown
+        const classSelect = document.getElementById('class_id');
+        classSelect.innerHTML = '';
+        data.classes.forEach(classData => {
+            const option = document.createElement('option');
+            option.value = classData.id;
+            option.textContent = `Class ${classData.code}`;
+            classSelect.appendChild(option);
+        });
+
+        // Populate the subjects dropdown
+        const subjectSelect = document.getElementById('subject_id');
+        subjectSelect.innerHTML = '';
+        data.subjects.forEach(subjectData => {
+            const option = document.createElement('option');
+            option.value = subjectData.id;
+            option.textContent = subjectData.name;
+            subjectSelect.appendChild(option);
+        });
+    }
+
+    // Handle the form submission to show the calendar
+    document.getElementById('classSubjectForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const classId = document.getElementById('class_id').value;
+        const subjectId = document.getElementById('subject_id').value;
+        window.location.href = `/teacher/annual-schedule/?class_id=${classId}&subject_id=${subjectId}`;
+    });
+</script>
+
+</body>
+</html> -->

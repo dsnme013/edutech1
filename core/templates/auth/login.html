@@ -1,0 +1,880 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🎓 EduAnalytics AI – Empowering Education</title>
+
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0f1419;color:#fff;overflow-x:hidden}
+
+    /* Header */
+    .header{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(15,20,25,.95);
+      backdrop-filter:blur(20px);padding:20px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+    .nav-container{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 40px}
+    .logo{font-size:32px;font-weight:700;letter-spacing:1px;background:linear-gradient(135deg,#00d4aa,#667eea);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-menu{display:flex;list-style:none;gap:28px;align-items:center}
+    .nav-item{color:rgba(255,255,255,.85);text-decoration:none;font-size:16px;font-weight:500;transition:.3s;cursor:pointer;background:none;border:none}
+    .nav-item:hover{color:#00d4aa}
+    .contact-btn{background:#00d4aa;color:#fff;padding:10px 20px;border-radius:25px;text-decoration:none;font-weight:600;transition:.3s;border:none;cursor:pointer}
+    .contact-btn:hover{background:#00b894;transform:translateY(-2px);box-shadow:0 10px 25px rgba(0,212,170,.3)}
+    .mobile-menu-btn{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
+    .nav-menu.mobile-active{display:flex;position:fixed;top:80px;left:0;right:0;background:rgba(15,20,25,.98);
+      backdrop-filter:blur(20px);flex-direction:column;padding:30px 0;gap:30px;border-top:1px solid rgba(255,255,255,.1)}
+
+    /* Hero */
+    .main-content{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:100px}
+    .container-custom{max-width:1400px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+    .content-left{z-index:10}
+    .tagline{font-size:24px;color:#00d4aa;margin-bottom:20px;font-weight:300;font-style:italic}
+    .main-title{font-size:72px;font-weight:700;line-height:1.1;margin-bottom:30px;background:linear-gradient(135deg,#fff,#00d4aa);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .subtitle{font-size:20px;color:rgba(255,255,255,.7);line-height:1.6;font-weight:300}
+
+    /* Background animation */
+    .background-animation{position:absolute;top:0;right:0;width:60%;height:100%;z-index:1}
+    .floating-squares{position:absolute;width:100%;height:100%;opacity:.1}
+    .square{position:absolute;background:#00d4aa;animation:floatSquares 20s infinite linear}
+    .square:nth-child(1){width:8px;height:8px;left:10%;animation-delay:0s}
+    .square:nth-child(2){width:12px;height:12px;left:20%;animation-delay:-2s}
+    .square:nth-child(3){width:6px;height:6px;left:30%;animation-delay:-4s}
+    .square:nth-child(4){width:10px;height:10px;left:40%;animation-delay:-6s}
+    .square:nth-child(5){width:8px;height:8px;left:50%;animation-delay:-8s}
+    .square:nth-child(6){width:14px;height:14px;left:60%;animation-delay:-10s}
+    .square:nth-child(7){width:6px;height:6px;left:70%;animation-delay:-12s}
+    .square:nth-child(8){width:10px;height:10px;left:80%;animation-delay:-14s}
+    .square:nth-child(9){width:8px;height:8px;left:90%;animation-delay:-16s}
+    @keyframes floatSquares{0%{transform:translateY(100vh) rotate(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100px) rotate(360deg);opacity:0}}
+
+    .flowing-lines{position:absolute;top:50%;right:0;width:800px;height:600px;transform:translateY(-50%);z-index:2}
+    .line-path{position:absolute;stroke-width:2;fill:none;stroke:url(#gradient);opacity:.8;animation:drawLine 8s ease-in-out infinite}
+    .line-path:nth-child(1){animation-delay:0s}.line-path:nth-child(2){animation-delay:-2s}.line-path:nth-child(3){animation-delay:-4s}
+    @keyframes drawLine{0%,100%{stroke-dasharray:0,1000}50%{stroke-dasharray:1000,0}}
+
+    /* Modal (Auth / About / Contact) */
+    .modal-custom{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);
+      backdrop-filter:blur(10px);z-index:2000;justify-content:center;align-items:center;overflow-y:auto}
+    .modal-custom.active{display:flex}
+    .auth-container{background:rgba(255,255,255,.1);backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.2);
+      border-radius:20px;padding:40px;width:520px;max-width:95%;text-align:center;animation:modalSlideIn .5s ease-out;position:relative;margin:20px}
+    .info-container{background:rgba(255,255,255,.1);backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.2);
+      border-radius:20px;padding:40px;width:640px;max-width:95%;text-align:left;animation:modalSlideIn .5s ease-out;position:relative;margin:20px}
+    @keyframes modalSlideIn{0%{opacity:0;transform:translateY(50px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    .close-btn{position:absolute;top:18px;right:22px;font-size:28px;cursor:pointer;color:rgba(255,255,255,.7);background:none;border:none}
+    .close-btn:hover{color:#fff}
+    .auth-title{font-size:2.2rem;margin-bottom:8px;color:#00d4aa;font-weight:300}
+    .auth-subtitle{color:rgba(255,255,255,.8);margin-bottom:22px;font-size:15px}
+
+    /* Tabs: Login/Register */
+    .auth-toggle{display:flex;background:rgba(255,255,255,.1);border-radius:50px;padding:5px;margin-bottom:24px;gap:5px}
+    .toggle-btn{flex:1;padding:12px 18px;border:none;border-radius:50px;background:transparent;color:rgba(255,255,255,.65);
+      font-weight:600;cursor:pointer;transition:.25s}
+    .toggle-btn.active{background:linear-gradient(135deg,#00d4aa,#00b894);color:#fff;box-shadow:0 4px 15px rgba(0,212,170,.3)}
+
+    /* Forms */
+    .form-section{display:none}
+    .form-section.active{display:block;animation:fadeIn .25s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .form-group{margin-bottom:16px;text-align:left}
+    .form-label{display:block;color:rgba(255,255,255,.9);margin-bottom:6px;font-weight:500;font-size:14px}
+    .form-input{width:100%;padding:15px 18px;border:none;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;
+      font-size:16px;outline:none;border:2px solid transparent;transition:.25s}
+    .form-input::placeholder{color:rgba(255,255,255,.5)}
+    .form-input:focus{background:rgba(255,255,255,.2);border-color:#00d4aa;box-shadow:0 0 18px rgba(0,212,170,.28)}
+    .submit-btn{width:100%;padding:16px;border:none;border-radius:50px;background:linear-gradient(135deg,#00d4aa,#00b894);
+      color:#fff;font-size:17px;font-weight:700;cursor:pointer;transition:.25s;margin-top:10px}
+    .submit-btn:hover{transform:translateY(-2px);box-shadow:0 15px 35px rgba(0,212,170,.4)}
+    .alert{padding:12px 16px;border-radius:12px;margin-bottom:14px}
+    .alert-danger{background:rgba(239,68,68,.18);border:1px solid #EF4444;color:#ff9c9c}
+
+    @media (max-width:900px){.container-custom{grid-template-columns:1fr;text-align:center;gap:50px}.main-title{font-size:48px}}
+    @media (max-width:680px){.nav-menu{gap:16px}.nav-item{font-size:14px}.main-title{font-size:42px}.auth-container,.info-container{padding:32px;width:95%}}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="nav-container">
+      <div class="logo">🎓 EduAnalytics AI</div>
+      <nav class="nav-menu" id="navMenu">
+        <button class="nav-item" onclick="openAuth('student')">Student Login</button>
+        <button class="nav-item" onclick="openAuth('teacher')">Teacher Login</button>
+        <button class="nav-item" onclick="openInfo('about')">About</button>
+        <button class="contact-btn" onclick="openInfo('contact')">CONTACT</button>
+        <!-- Optional logout (server-managed): -->
+        <a class="contact-btn" href="{% url 'logout' %}?next={% url 'public-home' %}" id="logoutLink" style="display:none;">LOGOUT</a>
+      </nav>
+      <button class="mobile-menu-btn" onclick="document.getElementById('navMenu').classList.toggle('mobile-active')">☰</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <main class="main-content">
+    <div class="container-custom">
+      <div class="content-left">
+        <div class="tagline">Empowering Minds.</div>
+        <h1 class="main-title">The Right Learning.<br/>The Right Future.™</h1>
+        <p class="subtitle">
+          A trusted educational technology platform powered by AI, delivering personalized insights and
+          fostering collaborative learning for tomorrow's leaders.
+        </p>
+      </div>
+    </div>
+
+    <!-- Animated background -->
+    <div class="background-animation">
+      <div class="floating-squares">
+        <div class="square"></div><div class="square"></div><div class="square"></div>
+        <div class="square"></div><div class="square"></div><div class="square"></div>
+        <div class="square"></div><div class="square"></div><div class="square"></div>
+      </div>
+      <svg class="flowing-lines" viewBox="0 0 800 600">
+        <defs>
+          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00d4aa"/><stop offset="50%" stop-color="#0984e3"/><stop offset="100%" stop-color="#6c5ce7"/>
+          </linearGradient>
+        </defs>
+        <path class="line-path" d="M 100 100 Q 300 50 500 150 T 700 200 Q 650 300 500 350 T 200 400 Q 150 500 300 550"/>
+        <path class="line-path" d="M 150 80 Q 350 30 550 130 T 750 180 Q 700 280 550 330 T 250 380 Q 200 480 350 530"/>
+        <path class="line-path" d="M 200 120 Q 400 70 600 170 T 800 220 Q 750 320 600 370 T 300 420 Q 250 520 400 570"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-custom" aria-hidden="true">
+    <div class="auth-container">
+      <button class="close-btn" onclick="closeAuth()" aria-label="Close">&times;</button>
+      <h2 class="auth-title" id="authTitle">Student Portal</h2>
+      <p class="auth-subtitle" id="authSubtitle">Access your learning dashboard</p>
+
+      <div class="auth-toggle" role="tablist" aria-label="Login or Register">
+        <button class="toggle-btn active" id="loginTab" onclick="switchMode('login')" role="tab" aria-selected="true">Login</button>
+        <button class="toggle-btn" id="registerTab" onclick="switchMode('register')" role="tab" aria-selected="false">Register</button>
+      </div>
+
+      <div id="alertBox" class="alert alert-danger" style="display:none;"></div>
+
+      <!-- STUDENT: login -->
+      <div id="studentLogin" class="form-section">
+        <form onsubmit="loginStudent(event)">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label" for="s_adm">Admission Number</label>
+            <input id="s_adm" class="form-input" type="text" placeholder="e.g., A11001" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="s_pass">Password</label>
+            <input id="s_pass" class="form-input" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="submit-btn" id="s_login_btn">Access Student Portal</button>
+        </form>
+      </div>
+
+      <!-- STUDENT: register -->
+      <div id="studentRegister" class="form-section">
+        <form onsubmit="registerStudent(event)">
+          {% csrf_token %}
+          <div class="form-row"></div>
+          <div class="form-group">
+            <label class="form-label">Admission Number</label>
+            <input class="form-input" id="sr_adm" type="text" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" id="sr_name" type="text" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Grade Level</label>
+            <input class="form-input" id="sr_grade" type="text" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Class Name</label>
+            <input class="form-input" id="sr_class" type="text" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input class="form-input" id="sr_age" type="number" min="5" max="20" value="15" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile</label>
+            <input class="form-input" id="sr_mobile" type="tel">
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" id="sr_pass" type="password" required>
+          </div>
+          <button type="submit" class="submit-btn" id="s_reg_btn">Create Student Account</button>
+        </form>
+      </div>
+
+      <!-- TEACHER: login -->
+      <div id="teacherLogin" class="form-section">
+        <form onsubmit="loginTeacher(event)">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label" for="t_user">Username</label>
+            <input id="t_user" class="form-input" type="text" placeholder="Teacher username" autocomplete="username" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="t_pass">Password</label>
+            <input id="t_pass" class="form-input" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="submit-btn" id="t_login_btn">Access Teacher Portal</button>
+        </form>
+      </div>
+
+      <!-- TEACHER: register -->
+      <div id="teacherRegister" class="form-section">
+        <form onsubmit="registerTeacher(event)">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" id="tr_name" type="text" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" id="tr_email" type="email" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input class="form-input" id="tr_subject" type="text" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Classes (comma-separated)</label>
+            <input class="form-input" id="tr_classes" type="text" placeholder="e.g., 10-A, 10-B" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile</label>
+            <input class="form-input" id="tr_mobile" type="tel" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" id="tr_pass" type="password" required>
+          </div>
+          <button type="submit" class="submit-btn" id="t_reg_btn">Create Teacher Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div id="aboutModal" class="modal-custom" aria-hidden="true">
+    <div class="info-container">
+      <button class="close-btn" onclick="closeInfo()" aria-label="Close">&times;</button>
+      <h2 class="auth-title" style="margin-bottom:12px;">About EduAnalytics AI</h2>
+      <p class="auth-subtitle" style="margin-bottom:18px;">Data-driven learning, built for students & teachers</p>
+      <div style="color:rgba(255,255,255,.9);line-height:1.7">
+        <p><strong style="color:#00d4aa;">EduAnalytics AI</strong> provides AI-powered insights, personalized recommendations, and
+        simple dashboards that help students improve faster and teachers teach smarter.</p>
+        <ul style="margin:14px 0 0 18px">
+          <li>Personalized study recommendations</li>
+          <li>Performance & risk analytics</li>
+          <li>Classroom trends and dashboards</li>
+          <li>Privacy-first & secure sessions</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Modal -->
+  <div id="contactModal" class="modal-custom" aria-hidden="true">
+    <div class="info-container">
+      <button class="close-btn" onclick="closeInfo()" aria-label="Close">&times;</button>
+      <h2 class="auth-title" style="margin-bottom:12px;">Get in Touch</h2>
+      <div style="color:rgba(255,255,255,.9);line-height:1.7">
+        <p><strong>Developer Email:</strong> <a href="mailto:mg3labs@gmail.com" style="color:#00d4aa;text-decoration:none">mg3labs@gmail.com</a></p>
+        <p>For technical support, feature requests, or partnerships, drop us a message. We usually reply within 24–48 hours.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Modal + Mode handling =====
+    let currentUserType = 'student';  // 'student' | 'teacher'
+    let currentMode = 'login';        // 'login' | 'register'
+
+    function openAuth(type){
+      currentUserType = (type === 'teacher') ? 'teacher' : 'student';
+      document.getElementById('authTitle').textContent = currentUserType === 'student' ? 'Student Portal' : 'Teacher Portal';
+      document.getElementById('authSubtitle').textContent = currentUserType === 'student' ? 'Access your learning dashboard' : 'Manage your classroom';
+
+      switchMode('login');   // default to login
+      clearAllAuthInputs();  // ensure no pre-filled values
+      document.getElementById('authModal').classList.add('active');
+      document.body.style.overflow='hidden';
+    }
+    function closeAuth(){
+      document.getElementById('authModal').classList.remove('active');
+      document.body.style.overflow='auto';
+    }
+
+    // Info modals
+    function openInfo(which){
+      closeAuth();
+      clearAllAuthInputs();
+      if(which === 'about') document.getElementById('aboutModal').classList.add('active');
+      if(which === 'contact') document.getElementById('contactModal').classList.add('active');
+      document.body.style.overflow='hidden';
+    }
+    function closeInfo(){
+      document.getElementById('aboutModal').classList.remove('active');
+      document.getElementById('contactModal').classList.remove('active');
+      document.body.style.overflow='auto';
+    }
+
+    // close on overlay / ESC
+    document.querySelectorAll('.modal-custom').forEach(m => m.addEventListener('click', e => { if(e.target === m){ m.classList.remove('active'); document.body.style.overflow='auto'; }}));
+    document.addEventListener('keydown', e => { if(e.key === 'Escape'){ closeAuth(); closeInfo(); }});
+
+    function switchMode(mode){
+      currentMode = mode; // 'login' or 'register'
+      document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+      document.getElementById('registerTab').classList.toggle('active', mode === 'register');
+
+      // Hide all sections
+      ['studentLogin','studentRegister','teacherLogin','teacherRegister'].forEach(id=>{
+        document.getElementById(id).classList.remove('active');
+      });
+
+      // Show correct section
+      const targetId = (currentUserType === 'student')
+        ? (mode === 'login' ? 'studentLogin' : 'studentRegister')
+        : (mode === 'login' ? 'teacherLogin' : 'teacherRegister');
+      document.getElementById(targetId).classList.add('active');
+
+      // clear alerts + inputs to avoid any prefill
+      document.getElementById('alertBox').style.display = 'none';
+      document.getElementById('alertBox').textContent = '';
+      clearAllAuthInputs();
+    }
+
+    function clearAllAuthInputs(){
+      document.querySelectorAll('#authModal input').forEach(inp => { inp.value = ''; });
+    }
+
+    // ===== CSRF helper =====
+    function getCookie(name){
+      const m=document.cookie.match(new RegExp('(^|;)\\s*'+name+'=([^;]+)'));
+      return m ? decodeURIComponent(m.pop()) : null;
+    }
+    const CSRF = getCookie('csrftoken') || "{{ csrf_token }}";
+
+    // ===== Login handlers =====
+    async function loginStudent(e){
+      e.preventDefault();
+      const alertBox = document.getElementById('alertBox');
+      alertBox.style.display = 'none';
+
+      const btn = document.getElementById('s_login_btn');
+      const original = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = 'Authenticating…';
+
+      try{
+        const admission_number = document.getElementById('s_adm').value.trim();
+        const password = document.getElementById('s_pass').value;
+
+        const res = await fetch("{% url 'api-login' %}", {
+          method: "POST",
+          headers: { "Content-Type":"application/json", "X-CSRFToken": CSRF },
+          body: JSON.stringify({ admission_number, password })
+        });
+
+        if(res.ok){
+          btn.innerHTML = 'Redirecting…';
+          window.location.replace("{% url 'student-home' %}");
+        }else{
+          const data = await res.json().catch(()=>({detail:"Invalid credentials"}));
+          alertBox.textContent = data.detail || "Invalid credentials.";
+          alertBox.style.display = 'block';
+          btn.innerHTML = original; btn.disabled = false;
+        }
+      }catch(err){
+        alertBox.textContent = "Network error. Please try again.";
+        alertBox.style.display = 'block';
+        btn.innerHTML = original; btn.disabled = false;
+      }
+    }
+
+    async function loginTeacher(e){
+      e.preventDefault();
+      const alertBox = document.getElementById('alertBox');
+      alertBox.style.display = 'none';
+
+      const btn = document.getElementById('t_login_btn');
+      const original = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = 'Authenticating…';
+
+      try{
+        const username = document.getElementById('t_user').value.trim();
+        const password = document.getElementById('t_pass').value;
+
+        const res = await fetch("{% url 'api-teacher-login' %}", {
+          method: "POST",
+          headers: { "Content-Type":"application/json", "X-CSRFToken": CSRF },
+          body: JSON.stringify({ username, password })
+        });
+
+        if(res.ok){
+          btn.innerHTML = 'Redirecting…';
+          // Change destination if you have a dedicated teacher home
+          // window.location.replace("{% url 'student-home' %}");
+          window.location.replace("{% url 'teacher_dashboard_page' %}");
+        }else{
+          const data = await res.json().catch(()=>({detail:"Invalid credentials"}));
+          alertBox.textContent = data.detail || "Invalid credentials.";
+          alertBox.style.display = 'block';
+          btn.innerHTML = original; btn.disabled = false;
+        }
+      }catch(err){
+        alertBox.textContent = "Network error. Please try again.";
+        alertBox.style.display = 'block';
+        btn.innerHTML = original; btn.disabled = false;
+      }
+    }
+
+    // ===== Register handlers (adjust endpoints to your views) =====
+    async function registerStudent(e){
+      e.preventDefault();
+      const alertBox = document.getElementById('alertBox');
+      alertBox.style.display = 'none';
+
+      const btn = document.getElementById('s_reg_btn');
+      const original = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = 'Creating account…';
+
+      try{
+        const payload = {
+          admission_number: document.getElementById('sr_adm').value.trim(),
+          student_name: document.getElementById('sr_name').value.trim(),
+          grade_level: document.getElementById('sr_grade').value.trim(),
+          class_name: document.getElementById('sr_class').value.trim(),
+          age: parseInt(document.getElementById('sr_age').value, 10),
+          mobile_no: document.getElementById('sr_mobile').value.trim(),
+          password: document.getElementById('sr_pass').value
+        };
+
+        const res = await fetch("/api/student/register/", {
+          method: "POST",
+          headers: { "Content-Type":"application/json", "X-CSRFToken": CSRF },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if(res.ok){
+          // No prefill of login fields
+          switchMode('login');
+          btn.innerHTML = original; btn.disabled = false;
+        }else{
+          alertBox.textContent = data.detail || "Registration failed.";
+          alertBox.style.display = 'block';
+          btn.innerHTML = original; btn.disabled = false;
+        }
+      }catch(err){
+        alertBox.textContent = "Network error. Please try again.";
+        alertBox.style.display = 'block';
+        btn.innerHTML = original; btn.disabled = false;
+      }
+    }
+
+    async function registerTeacher(e){
+      e.preventDefault();
+      const alertBox = document.getElementById('alertBox');
+      alertBox.style.display = 'none';
+
+      const btn = document.getElementById('t_reg_btn');
+      const original = btn.innerHTML;
+      btn.disabled = true; btn.innerHTML = 'Creating account…';
+
+      try{
+        const payload = {
+          teacher_name: document.getElementById('tr_name').value.trim(),
+          email_id: document.getElementById('tr_email').value.trim(),
+          subject: document.getElementById('tr_subject').value.trim(),
+          classes_taught: document.getElementById('tr_classes').value.split(',').map(s=>s.trim()),
+          mobile_no: document.getElementById('tr_mobile').value.trim(),
+          password: document.getElementById('tr_pass').value
+        };
+
+        const res = await fetch("/api/teacher/register/", {
+          method: "POST",
+          headers: { "Content-Type":"application/json", "X-CSRFToken": CSRF },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if(res.ok){
+          // No prefill of username/email after registration
+          switchMode('login');
+          btn.innerHTML = original; btn.disabled = false;
+        }else{
+          alertBox.textContent = data.detail || "Registration failed.";
+          alertBox.style.display = 'block';
+          btn.innerHTML = original; btn.disabled = false;
+        }
+      }catch(err){
+        alertBox.textContent = "Network error. Please try again.";
+        alertBox.style.display = 'block';
+        btn.innerHTML = original; btn.disabled = false;
+      }
+    }
+
+    // Particles
+    function createParticle(){
+      const p=document.createElement('div');
+      p.style.position='fixed';p.style.width=(Math.random()*4+2)+'px';p.style.height=p.style.width;p.style.background='#00d4aa';
+      p.style.borderRadius='50%';p.style.left=(Math.random()*100)+'%';p.style.top='100%';p.style.opacity='.6';p.style.pointerEvents='none';p.style.zIndex='1';
+      document.body.appendChild(p);
+      const anim=p.animate([{transform:'translateY(0)',opacity:0},{transform:'translateY(-100vh)',opacity:.6},{transform:'translateY(-110vh)',opacity:0}],
+                           {duration:Math.random()*3000+2000,easing:'linear'});
+      anim.onfinish=()=>p.remove();
+    }
+    setInterval(createParticle,500);
+
+    // Set initial tab state (forms switch when you click Student/Teacher)
+    switchMode('login');
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EduTech - Empowering Education</title>
+  <style>
+    /* === your original styles, kept the same look/feel === */
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#0f1419;color:#fff;overflow-x:hidden}
+    .header{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(15,20,25,.95);backdrop-filter:blur(20px);padding:20px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+    .nav-container{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;padding:0 40px}
+    .logo{font-size:32px;font-weight:300;color:#fff;letter-spacing:1px}
+    .nav-menu{display:flex;list-style:none;gap:50px;align-items:center}
+    .nav-item{color:rgba(255,255,255,.8);text-decoration:none;font-size:16px;font-weight:400;transition:.3s;cursor:pointer}
+    .nav-item:hover{color:#00d4aa}
+    .contact-btn{background:#00d4aa;color:#fff;padding:12px 30px;border-radius:25px;text-decoration:none;font-weight:600;transition:.3s}
+    .contact-btn:hover{background:#00b894;transform:translateY(-2px);box-shadow:0 10px 25px rgba(0,212,170,.3)}
+    .main-content{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:100px}
+    .container{max-width:1400px;margin:0 auto;padding:0 40px;display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center}
+    .content-left{z-index:10}
+    .tagline{font-size:24px;color:#00d4aa;margin-bottom:20px;font-weight:300;font-style:italic}
+    .main-title{font-size:72px;font-weight:700;line-height:1.1;margin-bottom:30px;color:#fff}
+    .subtitle{font-size:20px;color:rgba(255,255,255,.7);line-height:1.6;font-weight:300}
+    .background-animation{position:absolute;top:0;right:0;width:60%;height:100%;z-index:1}
+    .floating-squares{position:absolute;width:100%;height:100%;opacity:.1}
+    .square{position:absolute;background:#00d4aa;animation:floatSquares 20s infinite linear}
+    .square:nth-child(1){width:8px;height:8px;left:10%;animation-delay:0s}
+    .square:nth-child(2){width:12px;height:12px;left:20%;animation-delay:-2s}
+    .square:nth-child(3){width:6px;height:6px;left:30%;animation-delay:-4s}
+    .square:nth-child(4){width:10px;height:10px;left:40%;animation-delay:-6s}
+    .square:nth-child(5){width:8px;height:8px;left:50%;animation-delay:-8s}
+    .square:nth-child(6){width:14px;height:14px;left:60%;animation-delay:-10s}
+    .square:nth-child(7){width:6px;height:6px;left:70%;animation-delay:-12s}
+    .square:nth-child(8){width:10px;height:10px;left:80%;animation-delay:-14s}
+    .square:nth-child(9){width:8px;height:8px;left:90%;animation-delay:-16s}
+    @keyframes floatSquares{0%{transform:translateY(100vh) rotate(0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100px) rotate(360deg);opacity:0}}
+    .flowing-lines{position:absolute;top:50%;right:0;width:800px;height:600px;transform:translateY(-50%);z-index:2}
+    .line-path{position:absolute;stroke-width:2;fill:none;stroke:url(#gradient);opacity:.8;animation:drawLine 8s ease-in-out infinite}
+    .line-path:nth-child(1){animation-delay:0s}.line-path:nth-child(2){animation-delay:-2s}.line-path:nth-child(3){animation-delay:-4s}.line-path:nth-child(4){animation-delay:-6s}
+    @keyframes drawLine{0%,100%{stroke-dasharray:0,1000}50%{stroke-dasharray:1000,0}}
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);z-index:2000;justify-content:center;align-items:center}
+    .modal.active{display:flex}
+    .about-container,.contact-container,.login-container{background:rgba(255,255,255,.1);backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.2);border-radius:20px;animation:modalSlideIn .5s ease-out}
+    .about-container{padding:50px;width:600px;max-width:90%;max-height:80vh;overflow-y:auto;text-align:left;position:relative}
+    .about-title{font-size:2.5rem;margin-bottom:20px;color:#00d4aa;font-weight:300;text-align:center}
+    .about-content{color:rgba(255,255,255,.9);line-height:1.7;font-size:16px}
+    .about-content strong{color:#00d4aa}
+    .contact-container{padding:50px;width:550px;max-width:90%;text-align:center;position:relative}
+    .contact-title{font-size:2.5rem;margin-bottom:30px;color:#00d4aa;font-weight:300}
+    .contact-info{color:rgba(255,255,255,.9);line-height:1.6;font-size:16px;text-align:left}
+    .contact-item{display:flex;align-items:center;margin-bottom:20px;padding:15px;background:rgba(255,255,255,.05);border-radius:10px;border:1px solid rgba(255,255,255,.1)}
+    .contact-icon{font-size:24px;margin-right:15px;color:#00d4aa;width:30px}
+    .contact-details h4{color:#00d4aa;margin-bottom:5px;font-size:18px}
+    .email-link{color:#00d4aa;text-decoration:none;font-weight:600}
+    .email-link:hover{color:#00b894;text-decoration:underline}
+    .login-container{padding:50px;width:480px;text-align:center;position:relative}
+    @keyframes modalSlideIn{0%{opacity:0;transform:translateY(50px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+    .close-btn{position:absolute;top:20px;right:25px;font-size:30px;cursor:pointer;color:rgba(255,255,255,.7);transition:.3s}
+    .close-btn:hover{color:#fff}
+    .login-title{font-size:2.2rem;margin-bottom:10px;color:#00d4aa;font-weight:300}
+    .login-subtitle{color:rgba(255,255,255,.8);margin-bottom:24px;font-size:16px}
+    .form-group{margin-bottom:16px;position:relative}
+    .form-input{width:100%;padding:16px 20px;border:none;border-radius:50px;background:rgba(255,255,255,.15);color:#fff;font-size:16px;outline:none;border:2px solid transparent;transition:.3s}
+    .form-input::placeholder{color:rgba(255,255,255,.6)}
+    .form-input:focus{background:rgba(255,255,255,.2);border-color:#00d4aa;box-shadow:0 0 20px rgba(0,212,170,.3)}
+    .login-btn{width:100%;padding:16px;border:none;border-radius:50px;background:linear-gradient(135deg,#00d4aa,#00b894);color:#fff;font-size:18px;font-weight:600;cursor:pointer;transition:.3s;margin-top:8px}
+    .login-btn:hover{transform:translateY(-2px);box-shadow:0 15px 35px rgba(0,212,170,.4)}
+    .login-options{display:flex;justify-content:space-between;margin-top:16px}
+    .login-link{color:rgba(255,255,255,.7);text-decoration:none;font-size:14px;transition:.3s}
+    .login-link:hover{color:#00d4aa}
+    .error-text{display:none;color:#ff9c9c;margin-top:12px}
+    .mobile-menu-btn{display:none;background:none;border:none;color:#fff;font-size:24px;cursor:pointer}
+    .nav-menu.mobile-active{display:flex;position:fixed;top:80px;left:0;right:0;background:rgba(15,20,25,.98);backdrop-filter:blur(20px);flex-direction:column;padding:30px 0;gap:30px;border-top:1px solid rgba(255,255,255,.1)}
+    @media (max-width:767px){.login-container{width:90%;max-width:450px;padding:40px 30px}}
+    @media (max-width:480px){.login-container{width:95%;max-width:380px;padding:35px 25px;margin:20px}}
+  </style>
+</head>
+<body>
+  
+  <header class="header">
+    <div class="nav-container">
+      <div class="logo">EduTech</div>
+      <nav class="nav-menu" id="navMenu">
+        <a href="#" class="nav-item" onclick="openLogin('student')">Student Login</a>
+        <a href="#" class="nav-item" onclick="openLogin('teacher')">Teacher Login</a>
+        <a href="#" class="nav-item" onclick="openModal('about')">About</a>
+        <a href="#" class="contact-btn" onclick="openModal('contact')">CONTACT</a>
+      </nav>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </header>
+
+  
+  <main class="main-content">
+    <div class="container">
+      <div class="content-left">
+        <div class="tagline">Empowering Minds.</div>
+        <h1 class="main-title">The Right Learning.<br/>The Right Future.™</h1>
+        <p class="subtitle">
+          A trusted educational technology platform that bridges the gap between students and teachers,
+          fostering collaborative learning for tomorrow's leaders.
+        </p>
+      </div>
+    </div>
+
+
+    <div class="background-animation">
+      <div class="floating-squares">
+        <div class="square"></div><div class="square"></div><div class="square"></div>
+        <div class="square"></div><div class="square"></div><div class="square"></div>
+        <div class="square"></div><div class="square"></div><div class="square"></div>
+      </div>
+      <svg class="flowing-lines" viewBox="0 0 800 600">
+        <defs>
+          <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#00d4aa"/><stop offset="50%" stop-color="#0984e3"/><stop offset="100%" stop-color="#6c5ce7"/>
+          </linearGradient>
+        </defs>
+        <path class="line-path" d="M 100 100 Q 300 50 500 150 T 700 200 Q 650 300 500 350 T 200 400 Q 150 500 300 550"/>
+        <path class="line-path" d="M 150 80 Q 350 30 550 130 T 750 180 Q 700 280 550 330 T 250 380 Q 200 480 350 530"/>
+        <path class="line-path" d="M 200 120 Q 400 70 600 170 T 800 220 Q 750 320 600 370 T 300 420 Q 250 520 400 570"/>
+        <path class="line-path" d="M 50 140 Q 250 90 450 190 T 650 240 Q 600 340 450 390 T 150 440 Q 100 540 250 590"/>
+      </svg>
+    </div>
+  </main>
+
+  
+  <div id="loginModal" class="modal">
+    <div class="login-container">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <h2 class="login-title" id="modalTitle">Student Portal</h2>
+      <p class="login-subtitle" id="modalSubtitle">Access your learning dashboard</p>
+
+      <form id="loginForm">
+        {% csrf_token %}
+
+        
+        <div id="studentFields">
+          <div class="form-group">
+            <input id="admission" type="text" class="form-input" placeholder="🆔 Admission Number (e.g. A11001)" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <input id="spass" type="password" class="form-input" placeholder="🔒 Password" autocomplete="current-password">
+          </div>
+        </div>
+
+       
+        <div id="teacherFields" style="display:none;">
+          <div class="form-group">
+            <input id="tuser" type="text" class="form-input" placeholder="👤 Username" autocomplete="username">
+          </div>
+          <div class="form-group">
+            <input id="tpass" type="password" class="form-input" placeholder="🔒 Password" autocomplete="current-password">
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginButton">🚀 Access Portal</button>
+      </form>
+
+      <div class="login-options">
+        <a href="#" class="login-link" onclick="alert('Please contact your class teacher to reset your password.');return false;">Forgot Password?</a>
+        <span class="login-link">Session secure • no cache</span>
+      </div>
+
+      <p id="loginError" class="error-text">Invalid credentials.</p>
+    </div>
+  </div>
+
+  
+  <div id="aboutModal" class="modal">
+    <div class="about-container">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <h2 class="about-title">About EduTech</h2>
+      <div class="about-content">
+        <p><strong>EduTech</strong> is a cutting-edge educational technology platform…</p>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="contactModal" class="modal">
+    <div class="contact-container">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <h2 class="contact-title">Get in Touch</h2>
+      <div class="contact-info">
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div class="contact-details">
+            <h4>Developer Email</h4>
+            <p><a href="mailto:mg3labs@gmail.com" class="email-link">mg3labs@gmail.com</a></p>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- nav / modal helpers ---
+    function toggleMobileMenu(){document.getElementById('navMenu').classList.toggle('mobile-active')}
+    function openModal(which){
+      closeModal();
+      if(which==='about'){document.getElementById('aboutModal').classList.add('active')}
+      if(which==='contact'){document.getElementById('contactModal').classList.add('active')}
+      document.body.style.overflow='hidden';
+    }
+    function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('active'));document.body.style.overflow='auto'}
+    document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{ if(e.target===m) closeModal(); }));
+
+    // Mode handling (student or teacher) — NO tabs inside modal
+    let mode='student';
+    const loginModal=document.getElementById('loginModal');
+    const title=document.getElementById('modalTitle');
+    const subtitle=document.getElementById('modalSubtitle');
+    const studentFields=document.getElementById('studentFields');
+    const teacherFields=document.getElementById('teacherFields');
+
+    function openLogin(which){
+      mode = (which==='teacher') ? 'teacher' : 'student';
+      // toggle fields + headings
+      if(mode==='teacher'){
+        title.textContent='Teacher Portal';
+        subtitle.textContent='Manage your classroom';
+        studentFields.style.display='none';
+        teacherFields.style.display='';
+      }else{
+        title.textContent='Student Portal';
+        subtitle.textContent='Access your learning dashboard';
+        teacherFields.style.display='none';
+        studentFields.style.display='';
+      }
+      loginModal.classList.add('active');
+      document.body.style.overflow='hidden';
+    }
+
+    // --- CSRF util ---
+    function getCookie(name){
+      const match = document.cookie.match(new RegExp('(^|;)\\s*'+name+'=([^;]+)'));
+      return match ? decodeURIComponent(match.pop()) : null;
+    }
+
+    // --- Login flow ---
+    const form=document.getElementById('loginForm');
+    const btn=document.getElementById('loginButton');
+    const err=document.getElementById('loginError');
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      err.style.display='none';
+
+      const original=btn.innerHTML;
+      btn.disabled=true;
+      btn.innerHTML='⏳ Authenticating…';
+      btn.style.background='linear-gradient(135deg,#0984e3,#6c5ce7)';
+
+      const headers={
+        "Content-Type":"application/json",
+        "X-CSRFToken":getCookie('csrftoken') || "{{ csrf_token }}",
+      };
+
+      try{
+        let res;
+        if(mode==='teacher'){
+          const username=document.getElementById('tuser').value.trim();
+          const password=document.getElementById('tpass').value;
+          res=await fetch("{% url 'api-teacher-login' %}",{
+            method:"POST",headers,body:JSON.stringify({username,password})
+          });
+        }else{
+          const admission_number=document.getElementById('admission').value.trim();
+          const password=document.getElementById('spass').value;
+          res=await fetch("{% url 'api-login' %}",{
+            method:"POST",headers,body:JSON.stringify({admission_number,password})
+          });
+        }
+
+        if(res.ok){
+          const params=new URLSearchParams(window.location.search);
+          // const next=params.get('next') || "{% url 'student-schedule' %}";
+          const next=params.get('next') || "{% url 'student-home' %}";
+          btn.innerHTML='✅ Redirecting…';
+          btn.style.background='linear-gradient(135deg,#00b894,#00d4aa)';
+          window.location.replace(next);
+        }else{
+          err.textContent='Invalid credentials.';
+          err.style.display='block';
+          btn.innerHTML=original;
+          btn.style.background='linear-gradient(135deg,#00d4aa,#00b894)';
+          btn.disabled=false;
+        }
+      }catch(ex){
+        console.error(ex);
+        err.textContent='Network error. Please try again.';
+        err.style.display='block';
+        btn.innerHTML=original;
+        btn.style.background='linear-gradient(135deg,#00d4aa,#00b894)';
+        btn.disabled=false;
+      }
+    });
+
+    // Floating particles
+    function createParticle(){
+      const p=document.createElement('div');
+      p.style.position='fixed';p.style.width=(Math.random()*4+2)+'px';p.style.height=p.style.width;p.style.background='#00d4aa';
+      p.style.borderRadius='50%';p.style.left=(Math.random()*100)+'%';p.style.top='100%';p.style.opacity='.6';p.style.pointerEvents='none';p.style.zIndex='1';
+      document.body.appendChild(p);
+      const anim=p.animate([{transform:'translateY(0)',opacity:0},{transform:'translateY(-100vh)',opacity:.6},{transform:'translateY(-110vh)',opacity:0}],{duration:Math.random()*3000+2000,easing:'linear'});
+      anim.onfinish=()=>p.remove();
+    }
+    setInterval(createParticle,500);
+  </script>
+</body>
+</html> -->

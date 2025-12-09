@@ -1,0 +1,1389 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Schedule</title>
+  <link rel="stylesheet" href="{% static 'topics/styles.css' %}">
+  <script src="{% static 'topics/app.js' %}" defer></script>
+  <style>
+    .topbar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#0f172a;color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+    .topbar .brand{font-weight:700;letter-spacing:.3px}
+    .topbar .user{display:flex;gap:12px;align-items:center}
+    .btn-logout{background:#ef4444;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+    .btn-logout:hover{background:#dc2626}
+
+    /* Simple modal */
+    .modal{position:fixed;inset:0;display:none;background:rgba(0,0,0,.6);z-index:9999;padding:24px;overflow:auto}
+    .modal.show{display:block}
+    .modal-dialog{max-width:800px;margin:40px auto}
+    .modal-content{background:#111827;color:#fff;border-radius:12px;overflow:hidden;border:1px solid #1f2937}
+    .modal-header,.modal-body{padding:16px 18px}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #1f2937}
+    .btn-close{appearance:none;border:none;background:transparent;cursor:pointer;filter:invert(1);width:24px;height:24px}
+    .btn{border:none;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:600}
+    .btn-primary{background:#2563eb;color:#fff}
+    .btn-success{background:#16a34a;color:#fff}
+    .btn-secondary{background:#374151;color:#fff}
+    .pill{border-radius:999px;padding:6px 12px;border:none;cursor:pointer;background:#1f2937;color:#fff}
+    .pill:hover{background:#374151}
+    .pq-question{margin:0 0 12px 0}
+    .pq-option{display:block;padding:.5rem .65rem;margin:.35rem 0;border:1px solid #1f2937;border-radius:8px;cursor:pointer}
+    .pq-meta{opacity:.7;font-size:.9rem}
+    .tag-ok{color:#34d399}
+    .tag-bad{color:#f87171}
+    .calendar-card .legend .dot{margin-right:2px}
+
+    /* Bottom “extra quizzes” block */
+    .extra-quizzes{margin-top:22px}
+    .extra-quizzes h2{font-size:1.1rem;margin:0 0 8px 0;font-weight:800;color:#0f172a}
+    .extra-group{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;padding:10px 12px;margin:8px 0}
+    .extra-group .subject{font-weight:800;margin-bottom:6px;color:#0f172a}
+    .extra-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:.35rem 0}
+    .quiz-pill{background:#1f2937;color:#fff}
+    .quiz-pill.teacher{background:#0e7490}
+    .quiz-pill.system{background:#334155}
+  </style>
+</head>
+<body>
+
+  <!-- Top bar -->
+  <header class="topbar">
+    <div class="brand">📚 Student Schedule</div>
+    <div class="user">
+      <span>
+        Welcome,
+        {{ request.user.student.full_name|default:request.user.username }}
+        {% if request.user.student.school_class %}
+          — Class {{ request.user.student.school_class.code }}
+        {% endif %}
+      </span>
+      <form action="{% url 'logout' %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="page">
+    <!-- LEFT calendar -->
+    <aside class="calendar-card">
+      <div class="calendar-header">
+        <button id="prevMonth" aria-label="Previous month">&#8592;</button>
+        <div>
+          <div class="day-label" id="dayCounter"></div>
+          <div class="month-label"><span id="monthName"></span> <span id="yearNum"></span></div>
+        </div>
+        <button id="nextMonth" aria-label="Next month">&#8594;</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Calendar"></div>
+      <div class="legend">
+        <span class="dot past"></span> past / today
+        <span class="dot future"></span> future (locked)
+        <span class="dot has-topic"></span> has topics
+      </div>
+    </aside>
+
+    <!-- RIGHT content -->
+    <main class="content">
+      <h1>Today's Class Schedule</h1>
+      <div id="dateDisplay" class="date-display"></div>
+      <div id="subjectsContainer" class="subjects"></div>
+
+      <!-- Bottom extra/teacher quizzes -->
+      <section id="extraQuizzesBlock" class="extra-quizzes" style="display:none">
+        <h2>Teacher & Extra Quizzes</h2>
+        <div id="extraQuizzesList"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- subject card template -->
+  <template id="subjectCardTpl">
+    <section class="subject-card">
+      <div class="subject-header">
+        <div class="subject-name"></div>
+      </div>
+      <div class="subject-body">
+        <div class="topic-list"></div>
+      </div>
+    </section>
+  </template>
+
+  <!-- topic row template -->
+  <template id="topicRowTpl">
+    <div class="topic-row">
+      <span class="topic-chip"></span>
+      <div class="actions">
+        <button class="pill overview">Overview</button>
+        <button class="pill deep-dive">Deep Dive</button>
+        <!-- your app.js sets data-date / data-subject-id / data-topic-id -->
+        <button class="pill pop-quiz" title="Pop Quiz" data-date="" data-subject-id="" data-topic-id="">
+          Pop Quiz
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <!-- SYSTEM Pop Quiz Modal (existing flow) -->
+  <div id="popQuizModal" class="modal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <div style="font-weight:700;font-size:1.05rem;">Pop Quiz</div>
+            <div id="pqHeader" class="pq-meta" style="display:none;">
+              <span id="pqTitle"></span> · Date: <span id="pqDate"></span>
+            </div>
+          </div>
+          <button type="button" class="btn-close" id="pqCloseBtn" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="pqLoader" style="display:none;">⏳ Loading quiz…</div>
+          <div id="pqError" style="display:none;color:#fca5a5;margin-bottom:8px;"></div>
+
+          <form id="pqForm" style="display:none;">
+            <div id="pqQuestions"></div>
+            <button type="submit" class="btn btn-success" style="margin-top:10px;">Submit Answers</button>
+          </form>
+
+          <div id="pqResult" style="display:none;">
+            <div style="font-weight:700;margin:6px 0;">Your Result</div>
+            <div id="pqScore" class="pq-meta" style="margin-bottom:10px;"></div>
+            <div id="pqReview"></div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-secondary" id="pqCloseAfterResult">Close</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Specific Session Modal (teacher or system) -->
+  <div id="quizModal" class="modal" style="display:none" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="qmTitle" style="margin:0;font-size:1.05rem;">Quiz</h3>
+          <button id="qmClose" class="btn-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="qmError" style="display:none;color:#fca5a5;margin-bottom:8px;"></div>
+          <div id="qmHeader" class="pq-meta" style="display:none;margin-bottom:8px;">
+            Date: <span id="qmDate"></span> · Type: <span id="qmType"></span>
+          </div>
+          <div id="qmQuestions"></div>
+          <div style="margin-top:10px">
+            <button id="qmSubmit" class="btn btn-success">Submit</button>
+          </div>
+          <div id="qmResult" class="pq-meta" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controllers -->
+  <script>
+    /* CSRF helper (cookie only) */
+    function getCookie(name){
+      const m = document.cookie.match(new RegExp('(^|;)\\s*'+name+'=([^;]+)'));
+      return m ? decodeURIComponent(m[2]) : null;
+    }
+    const CSRF = getCookie('csrftoken') || "{{ csrf_token }}";
+  </script>
+
+  <!-- Keep your existing SYSTEM pop-quiz controller intact (uses /api/popquiz & /api/popquiz/submit) -->
+  <script>
+  (function(){
+    const subjectsContainer = document.getElementById('subjectsContainer');
+    const modal     = document.getElementById('popQuizModal');
+    const closeBtn  = document.getElementById('pqCloseBtn');
+    const closeBtn2 = document.getElementById('pqCloseAfterResult');
+
+    const loader    = document.getElementById('pqLoader');
+    const errorBox  = document.getElementById('pqError');
+    const headerBox = document.getElementById('pqHeader');
+    const titleEl   = document.getElementById('pqTitle');
+    const dateEl    = document.getElementById('pqDate');
+    const form      = document.getElementById('pqForm');
+    const qWrap     = document.getElementById('pqQuestions');
+    const resultBox = document.getElementById('pqResult');
+    const scoreEl   = document.getElementById('pqScore');
+    const reviewEl  = document.getElementById('pqReview');
+
+    function showModal(){ modal.classList.add('show'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+    function hideModal(){ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); document.body.style.overflow='auto'; }
+    function resetView(){
+      loader.style.display='none'; errorBox.style.display='none'; headerBox.style.display='none';
+      form.style.display='none'; resultBox.style.display='none'; qWrap.innerHTML=''; titleEl.textContent=''; dateEl.textContent='';
+    }
+    async function fetchQuiz(dateStr, subjectId){
+      resetView(); loader.style.display='block';
+      try{
+        const url = new URL("{% url 'api-popquiz' %}", window.location.origin);
+        if (dateStr) url.searchParams.set('date', dateStr);
+        if (subjectId) url.searchParams.set('subject_id', subjectId);
+        const res = await fetch(url.toString(), { headers:{Accept:'application/json'}});
+        const data = await res.json(); if(!res.ok) throw new Error(data.detail||'Failed to load quiz.');
+
+        titleEl.textContent = data.session.title;
+        dateEl.textContent  = data.session.date;
+        headerBox.style.display='block';
+        qWrap.innerHTML = data.questions.map(q => `
+          <div class="pq-question" data-qid="${q.id}">
+            <div style="font-weight:600;margin-bottom:.35rem;">Q${q.sort_order}. ${q.text}</div>
+            ${q.options.map(o => `
+              <label class="pq-option">
+                <input type="radio" name="q_${q.id}" value="${o.id}" style="margin-right:.5rem;"> ${o.text}
+              </label>`).join('')}
+          </div>`).join('');
+        form.style.display='block'; loader.style.display='none';
+      }catch(err){ loader.style.display='none'; errorBox.textContent=err.message; errorBox.style.display='block'; }
+    }
+    subjectsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pop-quiz'); if(!btn) return;
+      showModal(); fetchQuiz(btn.getAttribute('data-date'), btn.getAttribute('data-subject-id'));
+    });
+    closeBtn.addEventListener('click', hideModal);
+    if (closeBtn2) closeBtn2.addEventListener('click', hideModal);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal){ hideModal(); }});
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const answers=[]; qWrap.querySelectorAll('.pq-question').forEach(q=>{
+        const qid=parseInt(q.getAttribute('data-qid'),10);
+        const picked=q.querySelector('input[type=radio]:checked');
+        if(picked) answers.push({question_id:qid, option_id:parseInt(picked.value,10)});
+      });
+      if(!answers.length){ alert('Please select at least one answer.'); return; }
+      loader.style.display='block'; form.style.display='none'; errorBox.style.display='none';
+      try{
+        const res=await fetch("{% url 'api-popquiz-submit' %}",{
+          method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+          body:JSON.stringify({answers})
+        });
+        const data=await res.json(); if(!res.ok) throw new Error(data.detail||'Submit failed.');
+        loader.style.display='none'; resultBox.style.display='block';
+        scoreEl.innerHTML=`Score: <strong>${data.correct}/${data.total}</strong> (${data.score_percent}%)`;
+        reviewEl.innerHTML=(data.results||[]).map(r=>`
+          <div style="border:1px solid #1f2937;border-radius:8px;padding:.75rem;margin:.5rem 0;">
+            <div style="font-weight:600;margin-bottom:.3rem;">Q${r.sort_order}. ${r.question}</div>
+            <div style="margin:.25rem 0;">
+              <span class="${r.is_correct ? 'tag-ok' : 'tag-bad'}">${r.is_correct?'✔ Correct':'✖ Incorrect'}</span>
+            </div>
+            <div class="pq-meta">Your answer: ${r.chosen_text || '<em>not answered</em>'}</div>
+            <div class="pq-meta">Right answer: <strong>${r.correct_text}</strong></div>
+            ${r.explanation?`<div style="opacity:.85;margin-top:.35rem;">💡 ${r.explanation}</div>`:''}
+          </div>`).join('');
+      }catch(err){ loader.style.display='none'; form.style.display='block'; errorBox.textContent=err.message; errorBox.style.display='block'; }
+    });
+  })();
+  </script>
+
+  <!-- Specific session modal + bottom “extra quizzes” renderer -->
+  <script>
+  (function(){
+    const extraBlock = document.getElementById('extraQuizzesBlock');
+    const extraList  = document.getElementById('extraQuizzesList');
+
+    // public helper: app.js will call this after schedule render
+    window.renderExtraQuizzes = async function(dateISO){
+      extraList.innerHTML = ''; extraBlock.style.display='none';
+      try{
+        const res = await fetch(`/api/popquiz/status/?date=${encodeURIComponent(dateISO)}`);
+        const { sessions = [] } = await res.json();
+
+        if(!sessions.length){ return; }
+
+        // group by subject
+        const bySubject = new Map();
+        sessions.forEach(s => {
+          const key = `${s.subject_id}|${s.subject_name || 'Subject'}`;
+          if(!bySubject.has(key)) bySubject.set(key, []);
+          bySubject.get(key).push(s);
+        });
+
+        bySubject.forEach((arr, key) => {
+          const [, subjectName] = key.split('|');
+          const box = document.createElement('div');
+          box.className = 'extra-group';
+          box.innerHTML = `<div class="subject">${subjectName}</div>`;
+
+          const row = document.createElement('div');
+          row.className = 'extra-row';
+          arr.forEach(sess => {
+            const b = document.createElement('button');
+            b.className = `pill quiz-pill ${sess.session_type==='teacher'?'teacher':'system'}`;
+            b.textContent = `${sess.session_type==='teacher'?'Teacher Quiz:':'Quiz:'} ${sess.title || 'Untitled'}`;
+            b.addEventListener('click', ()=> openQuizModal(sess.id));
+            row.appendChild(b);
+          });
+
+          box.appendChild(row);
+          extraList.appendChild(box);
+        });
+
+        extraBlock.style.display = '';
+      }catch(e){
+        // ignore
+      }
+    };
+
+    // ===== Specific session modal (teacher/system) =====
+    const modal2  = document.getElementById('quizModal');
+    const qmClose = document.getElementById('qmClose');
+    const qmTitle = document.getElementById('qmTitle');
+    const qmType  = document.getElementById('qmType');
+    const qmDate  = document.getElementById('qmDate');
+    const qmWrap  = document.getElementById('qmQuestions');
+    const qmSubmit= document.getElementById('qmSubmit');
+    const qmError = document.getElementById('qmError');
+    const qmHeader= document.getElementById('qmHeader');
+    const qmResult= document.getElementById('qmResult');
+
+    let curSessionId = null;
+
+    function show(){ modal2.style.display='block'; modal2.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+    function hide(){ modal2.style.display='none'; modal2.setAttribute('aria-hidden','true'); document.body.style.overflow='auto'; }
+    function reset(){
+      qmTitle.textContent='Quiz'; qmType.textContent=''; qmDate.textContent='';
+      qmWrap.innerHTML=''; qmResult.textContent=''; qmError.style.display='none'; qmHeader.style.display='none';
+    }
+
+    async function loadSession(sessionId){
+      reset();
+      try{
+        const r = await fetch(`/api/quiz/session/${sessionId}/`);
+        const data = await r.json();
+        if(!r.ok) throw new Error(data.detail||'Failed to load session');
+
+        curSessionId = data.session.id;
+        qmTitle.textContent = data.session.title || 'Quiz';
+        qmType.textContent  = data.session.session_type || 'system';
+        qmDate.textContent  = data.session.date || '';
+        qmHeader.style.display = 'block';
+
+        qmWrap.innerHTML = data.questions.map(q => `
+          <div class="pq-question" data-qid="${q.id}">
+            <div style="font-weight:600;margin-bottom:.35rem;">Q${q.sort_order}. ${q.text}</div>
+            ${q.options.map(o => `
+              <label class="pq-option">
+                <input type="radio" name="qq_${q.id}" value="${o.id}" style="margin-right:.5rem;"> ${o.text}
+              </label>`).join('')}
+          </div>`).join('');
+      }catch(e){ qmError.textContent=e.message; qmError.style.display='block'; }
+    }
+
+    async function submitSession(){
+      const answers=[];
+      qmWrap.querySelectorAll('.pq-question').forEach(sec=>{
+        const qid = parseInt(sec.getAttribute('data-qid'),10);
+        const picked = sec.querySelector('input[type=radio]:checked');
+        if(picked) answers.push({question_id: qid, option_id: parseInt(picked.value,10)});
+      });
+      try{
+        const r = await fetch(`/api/quiz/session/${curSessionId}/submit/`, {
+          method:'POST', headers:{'Content-Type':'application/json','X-CSRFToken':CSRF},
+          body: JSON.stringify({answers})
+        });
+        const data = await r.json();
+
+        if (r.status === 409){
+          qmResult.textContent = data.detail || 'Already submitted.';
+          return;
+        }
+        if(!r.ok) throw new Error(data.detail||'Submit failed');
+
+        qmResult.textContent = `Score: ${data.attempt.correct}/${data.attempt.total} (${data.attempt.score_percent}%)`;
+
+        // refresh bottom block (so pills could reflect attempt state if your API includes it)
+        if (window.__pqSelectedDateISO){
+          window.renderExtraQuizzes(window.__pqSelectedDateISO);
+        }
+      }catch(e){ qmError.textContent=e.message; qmError.style.display='block'; }
+    }
+
+    // expose
+    window.openQuizModal = async function(sessionId){
+      show(); await loadSession(sessionId);
+    };
+    qmClose.addEventListener('click', hide);
+    modal2.addEventListener('click', e=>{ if(e.target===modal2) hide(); });
+    qmSubmit.addEventListener('click', submitSession);
+  })();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Schedule</title>
+  <link rel="stylesheet" href="{% static 'topics/styles.css' %}">
+  <script src="{% static 'topics/app.js' %}" defer></script>
+  <style>
+    /* lightweight top bar styling */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 20px; background:#0f172a; color:#fff;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar .brand { font-weight: 700; letter-spacing:.3px; }
+    .topbar .user { display:flex; gap:12px; align-items:center; }
+    .btn-logout {
+      background:#ef4444; color:#fff; border:none; padding:8px 12px;
+      border-radius:8px; cursor:pointer; font-weight:600;
+    }
+    .btn-logout:hover { background:#dc2626; }
+
+    /* Simple modal (no external deps) */
+    .modal {
+      position: fixed; inset: 0; display:none;
+      background: rgba(0,0,0,.6);
+      z-index: 9999; padding: 24px; overflow: auto;
+    }
+    .modal.show { display:block; }
+    .modal-dialog { max-width: 800px; margin: 40px auto; }
+    .modal-content {
+      background:#111827; color:#fff; border-radius:12px; overflow:hidden;
+      border: 1px solid #1f2937;
+    }
+    .modal-header, .modal-body { padding: 16px 18px; }
+    .modal-header {
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom: 1px solid #1f2937;
+    }
+    .btn-close {
+      appearance:none; border:none; background:transparent; cursor:pointer;
+      filter: invert(1); width: 24px; height: 24px;
+    }
+    .btn {
+      border:none; border-radius:10px; padding:10px 14px; cursor:pointer;
+      font-weight:600;
+    }
+    .btn-primary { background:#2563eb; color:#fff; }
+    .btn-success { background:#16a34a; color:#fff; }
+    .btn-secondary { background:#374151; color:#fff; }
+    .pill { border-radius: 999px; padding:6px 12px; border:none; cursor:pointer; background:#1f2937; color:#fff; }
+    .pill:hover { background:#374151; }
+
+    .pq-question { margin: 0 0 12px 0; }
+    .pq-option {
+      display:block; padding:.5rem .65rem; margin:.35rem 0;
+      border:1px solid #1f2937; border-radius:8px; cursor:pointer;
+    }
+    .pq-meta { opacity:.7; font-size:.9rem; }
+    .tag-ok { color:#34d399; }
+    .tag-bad { color:#f87171; }
+
+    .calendar-card .legend .dot { margin-right: 2px; }
+
+    /* Small note under actions area for extra sessions */
+    .extra-quizzes-note { font-size: 12px; opacity:.7; margin-left:8px; }
+  </style>
+</head>
+<body>
+
+  
+  <header class="topbar">
+    <div class="brand">📚 Student Schedule</div>
+    <div class="user">
+      <span>
+        Welcome,
+        {{ request.user.student.full_name|default:request.user.username }}
+        {% if request.user.student.school_class %}
+          — Class {{ request.user.student.school_class.code }}
+        {% endif %}
+      </span>
+      <form action="{% url 'logout' %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="page">
+    
+    <aside class="calendar-card">
+      <div class="calendar-header">
+        <button id="prevMonth" aria-label="Previous month">&#8592;</button>
+        <div>
+          <div class="day-label" id="dayCounter"></div>
+          <div class="month-label"><span id="monthName"></span> <span id="yearNum"></span></div>
+        </div>
+        <button id="nextMonth" aria-label="Next month">&#8594;</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Calendar"></div>
+      <div class="legend">
+        <span class="dot past"></span> past / today
+        <span class="dot future"></span> future (locked)
+        <span class="dot has-topic"></span> has topics
+      </div>
+    </aside>
+
+    
+    <main class="content">
+      <h1>Today's Class Schedule</h1>
+      <div id="dateDisplay" class="date-display"></div>
+      <div id="subjectsContainer" class="subjects"></div>
+    </main>
+  </div>
+
+  
+  <template id="subjectCardTpl">
+    <section class="subject-card">
+      <div class="subject-header">
+        <div class="subject-name"></div>
+      </div>
+      <div class="subject-body">
+        <div class="topic-list"></div>
+      </div>
+    </section>
+  </template>
+
+  
+  <template id="topicRowTpl">
+    <div class="topic-row">
+      <span class="topic-chip"></span>
+      <div class="actions">
+        <button class="pill overview">Overview</button>
+        <button class="pill deep-dive">Deep Dive</button>
+       
+        <button class="pill pop-quiz"
+                title="Pop Quiz"
+                data-date=""
+                data-subject-id=""
+                data-topic-id="">
+          Pop Quiz
+        </button>
+        <span class="extra-quizzes-note"></span>
+      </div>
+    </div>
+  </template>
+
+
+  <div id="popQuizModal" class="modal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <div style="font-weight:700; font-size:1.05rem;">Pop Quiz</div>
+            <div id="pqHeader" class="pq-meta" style="display:none;">
+              <span id="pqTitle"></span> · Date: <span id="pqDate"></span>
+            </div>
+          </div>
+          <button type="button" class="btn-close" id="pqCloseBtn" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div id="pqLoader" style="display:none;">⏳ Loading quiz…</div>
+          <div id="pqError" style="display:none; color:#fca5a5; margin-bottom:8px;"></div>
+
+          <form id="pqForm" style="display:none;">
+            <div id="pqQuestions"></div>
+            <button type="submit" class="btn btn-success" style="margin-top:10px;">Submit Answers</button>
+          </form>
+
+          <div id="pqResult" style="display:none;">
+            <div style="font-weight:700; margin:6px 0;">Your Result</div>
+            <div id="pqScore" class="pq-meta" style="margin-bottom:10px;"></div>
+            <div id="pqReview"></div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-secondary" id="pqCloseAfterResult">Close</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="quizModal" class="modal" style="display:none" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="qmTitle" style="margin:0;font-size:1.05rem;">Quiz</h3>
+          <button id="qmClose" class="btn-close" aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="qmError" style="display:none; color:#fca5a5; margin-bottom:8px;"></div>
+          <div id="qmHeader" class="pq-meta" style="display:none;margin-bottom:8px;">
+            Date: <span id="qmDate"></span> · Type: <span id="qmType"></span>
+          </div>
+          <div id="qmQuestions"></div>
+          <div style="margin-top:10px">
+            <button id="qmSubmit" class="btn btn-success">Submit</button>
+          </div>
+          <div id="qmResult" class="pq-meta" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+  /* ================================
+   * Helper: CSRF
+   * ================================ */
+  function getCookie(name){
+    const m = document.cookie.match(new RegExp('(^|;)\\s*'+name+'=([^;]+)'));
+    return m ? decodeURIComponent(m[2]) : null;
+  }
+  const CSRF = getCookie('csrftoken') || "{{ csrf_token }}";
+  </script>
+
+
+  <script>
+  (function(){
+    // Delegated click from the subjects container
+    const subjectsContainer = document.getElementById('subjectsContainer');
+
+    // Modal elements
+    const modal     = document.getElementById('popQuizModal');
+    const closeBtn  = document.getElementById('pqCloseBtn');
+    const closeBtn2 = document.getElementById('pqCloseAfterResult');
+
+    const loader    = document.getElementById('pqLoader');
+    const errorBox  = document.getElementById('pqError');
+    const headerBox = document.getElementById('pqHeader');
+    const titleEl   = document.getElementById('pqTitle');
+    const dateEl    = document.getElementById('pqDate');
+    const form      = document.getElementById('pqForm');
+    const qWrap     = document.getElementById('pqQuestions');
+    const resultBox = document.getElementById('pqResult');
+    const scoreEl   = document.getElementById('pqScore');
+    const reviewEl  = document.getElementById('pqReview');
+
+    function showModal(){ modal.classList.add('show'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+    function hideModal(){ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); document.body.style.overflow='auto'; }
+    function resetView(){
+      loader.style.display = 'none';
+      errorBox.style.display = 'none';
+      headerBox.style.display = 'none';
+      form.style.display = 'none';
+      resultBox.style.display = 'none';
+      qWrap.innerHTML = '';
+      titleEl.textContent = '';
+      dateEl.textContent = '';
+    }
+
+    async function fetchQuiz(dateStr, subjectId){
+      resetView();
+      loader.style.display = 'block';
+      try{
+        const url = new URL("{% url 'api-popquiz' %}", window.location.origin);
+        if (dateStr)    url.searchParams.set('date', dateStr);
+        if (subjectId)  url.searchParams.set('subject_id', subjectId);
+
+        const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json' }});
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.detail || 'Failed to load quiz.');
+
+        // Header
+        titleEl.textContent = data.session.title;
+        dateEl.textContent  = data.session.date;
+        headerBox.style.display = 'block';
+
+        // Questions
+        qWrap.innerHTML = data.questions.map(q => {
+          const opts = q.options.map(o => `
+            <label class="pq-option">
+              <input type="radio" name="q_${q.id}" value="${o.id}" style="margin-right:.5rem;">
+              ${o.text}
+            </label>
+          `).join('');
+          return `
+            <div class="pq-question" data-qid="${q.id}">
+              <div style="font-weight:600; margin-bottom:.35rem;">Q${q.sort_order}. ${q.text}</div>
+              ${opts}
+            </div>
+          `;
+        }).join('');
+
+        form.style.display = 'block';
+        loader.style.display = 'none';
+      }catch(err){
+        loader.style.display = 'none';
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      }
+    }
+
+    // Open on click of any .pop-quiz button inside subjects container
+    subjectsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pop-quiz');
+      if (!btn) return;
+
+      const dateStr   = btn.getAttribute('data-date');         // "YYYY-MM-DD"
+      const subjectId = btn.getAttribute('data-subject-id');   // numeric id
+
+      showModal();
+      fetchQuiz(dateStr, subjectId);
+    });
+
+    // Close handlers
+    closeBtn.addEventListener('click', hideModal);
+    if (closeBtn2) closeBtn2.addEventListener('click', hideModal);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal){ hideModal(); }});
+
+    // Submit answers (system quiz)
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+
+      const answers = [];
+      document.querySelectorAll('#pqQuestions .pq-question').forEach(q => {
+        const qid = parseInt(q.getAttribute('data-qid'), 10);
+        const checked = q.querySelector('input[type=radio]:checked');
+        if(checked){
+          answers.push({ question_id: qid, option_id: parseInt(checked.value, 10) });
+        }
+      });
+
+      if(!answers.length){
+        alert('Please select at least one answer.');
+        return;
+      }
+
+      loader.style.display = 'block';
+      form.style.display   = 'none';
+      errorBox.style.display = 'none';
+
+      try{
+        const res = await fetch("{% url 'api-popquiz-submit' %}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') || "{{ csrf_token }}",
+          },
+          body: JSON.stringify({ answers })
+        });
+        const data = await res.json();
+
+        if(!res.ok) throw new Error(data.detail || 'Submit failed.');
+
+        loader.style.display = 'none';
+        resultBox.style.display = 'block';
+
+        scoreEl.innerHTML = `Score: <strong>${data.correct}/${data.total}</strong> (${data.score_percent}%)`;
+
+        reviewEl.innerHTML = data.results.map(r => `
+          <div style="border:1px solid #1f2937; border-radius:8px; padding:.75rem; margin:.5rem 0;">
+            <div style="font-weight:600; margin-bottom:.3rem;">Q${r.sort_order}. ${r.question}</div>
+            <div style="margin:.25rem 0;">
+              <span class="${r.is_correct ? 'tag-ok' : 'tag-bad'}">
+                ${r.is_correct ? '✔ Correct' : '✖ Incorrect'}
+              </span>
+            </div>
+            <div class="pq-meta">Your answer: ${r.chosen_text || '<em>not answered</em>'}</div>
+            <div class="pq-meta">Right answer: <strong>${r.correct_text}</strong></div>
+            ${r.explanation ? `<div style="opacity:.85; margin-top:.35rem;">💡 ${r.explanation}</div>` : ''}
+          </div>
+        `).join('');
+
+      }catch(err){
+        loader.style.display = 'none';
+        form.style.display   = 'block';
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      }
+    });
+  })();
+  </script>
+
+  
+  <script>
+  (function(){
+    const subjectsContainer = document.getElementById('subjectsContainer');
+
+    // ===== Modal 2 (specific session) =====
+    const modal2   = document.getElementById('quizModal');
+    const qmClose  = document.getElementById('qmClose');
+    const qmTitle  = document.getElementById('qmTitle');
+    const qmType   = document.getElementById('qmType');
+    const qmDate   = document.getElementById('qmDate');
+    const qmWrap   = document.getElementById('qmQuestions');
+    const qmSubmit = document.getElementById('qmSubmit');
+    const qmError  = document.getElementById('qmError');
+    const qmHeader = document.getElementById('qmHeader');
+    const qmResult = document.getElementById('qmResult');
+
+    let curSessionId = null;
+
+    function showModal2(){
+      modal2.style.display = 'block';
+      modal2.setAttribute('aria-hidden','false');
+      document.body.style.overflow='hidden';
+    }
+    function hideModal2(){
+      modal2.style.display = 'none';
+      modal2.setAttribute('aria-hidden','true');
+      document.body.style.overflow='auto';
+    }
+    function resetModal2(){
+      qmTitle.textContent = 'Quiz';
+      qmType.textContent  = '';
+      qmDate.textContent  = '';
+      qmWrap.innerHTML    = '';
+      qmResult.textContent= '';
+      qmError.style.display = 'none';
+      qmHeader.style.display= 'none';
+    }
+
+    async function loadSession(sessionId){
+      resetModal2();
+      try{
+        const r = await fetch(`/api/quiz/session/${sessionId}/`);
+        const data = await r.json();
+        if(!r.ok) throw new Error(data.detail||"Failed to load session");
+
+        curSessionId = data.session.id;
+        qmTitle.textContent = data.session.title || 'Quiz';
+        qmType.textContent  = data.session.session_type || 'system';
+        qmDate.textContent  = data.session.date || '';
+        qmHeader.style.display = 'block';
+
+        qmWrap.innerHTML = data.questions.map(q => `
+          <div class="pq-question" data-qid="${q.id}">
+            <div style="font-weight:600; margin-bottom:.35rem;">Q${q.sort_order}. ${q.text}</div>
+            ${q.options.map(o => `
+              <label class="pq-option">
+                <input type="radio" name="qq_${q.id}" value="${o.id}" style="margin-right:.5rem;">
+                ${o.text}
+              </label>
+            `).join('')}
+          </div>
+        `).join('');
+      }catch(e){
+        qmError.textContent = e.message;
+        qmError.style.display = 'block';
+      }
+    }
+
+    async function submitSession(){
+      const answers = [];
+      qmWrap.querySelectorAll('.pq-question').forEach(sec=>{
+        const qid = parseInt(sec.getAttribute('data-qid'),10);
+        const picked = sec.querySelector('input[type=radio]:checked');
+        if(picked) answers.push({question_id: qid, option_id: parseInt(picked.value,10)});
+      });
+
+      try{
+        const r = await fetch(`/api/quiz/session/${curSessionId}/submit/`, {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json', 'X-CSRFToken': CSRF },
+          body: JSON.stringify({answers})
+        });
+        const data = await r.json();
+        if(!r.ok) throw new Error(data.detail||"Submit failed");
+
+        qmResult.textContent = `Score: ${data.attempt.correct}/${data.attempt.total} (${data.attempt.score_percent}%)`;
+      }catch(e){
+        qmError.textContent = e.message;
+        qmError.style.display = 'block';
+      }
+    }
+
+    window.openQuizModal = async function(sessionId){
+      showModal2();
+      await loadSession(sessionId);
+    };
+
+    qmClose.addEventListener('click', hideModal2);
+    modal2.addEventListener('click', e => { if(e.target === modal2) hideModal2(); });
+    qmSubmit.addEventListener('click', submitSession);
+
+    // ===== Injector: append session pills under each actions row =====
+    async function attachQuizzesForRow(row){
+      // find primary pop-quiz button to read date/subject attrs that your app.js sets
+      const popBtn = row.querySelector('.pop-quiz');
+      if(!popBtn) return;
+
+      const selectedDateISO = popBtn.getAttribute('data-date');       // e.g. "2025-10-04"
+      const subjectId       = popBtn.getAttribute('data-subject-id'); // e.g. "2"
+      if(!selectedDateISO || !subjectId) return;
+
+      const actionsEl = row.querySelector('.actions');
+      const noteEl    = row.querySelector('.extra-quizzes-note');
+
+      try{
+        const resp = await fetch(`/api/quiz/exists/?date=${encodeURIComponent(selectedDateISO)}&subject_id=${encodeURIComponent(subjectId)}`);
+        const json = await resp.json();
+        const sessions = Array.isArray(json.sessions) ? json.sessions : [];
+
+        // Clear previous pills (avoid duplicates after re-render)
+        actionsEl.querySelectorAll('.quiz-pill').forEach(n => n.remove());
+
+        if(sessions.length){
+          noteEl.textContent = 'Extra quizzes:';
+        }else{
+          noteEl.textContent = '';
+        }
+
+        sessions.forEach(sess => {
+          const btn = document.createElement('button');
+          btn.className = 'pill quiz-pill';
+          btn.textContent = (sess.session_type === 'teacher' ? 'Teacher Quiz: ' : 'Quiz: ') + (sess.title || 'Untitled');
+          btn.addEventListener('click', () => openQuizModal(sess.id));
+          actionsEl.appendChild(btn);
+        });
+      }catch(e){
+        // swallow errors silently
+      }
+    }
+
+    // Run injector for existing rows on load and when app.js re-renders the list
+    function scanAllRows(){
+      document.querySelectorAll('.topic-row').forEach(attachQuizzesForRow);
+    }
+    // Initial scan after DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scanAllRows);
+    } else {
+      scanAllRows();
+    }
+    // Observe dynamic changes (app.js likely rerenders on date change)
+    const mo = new MutationObserver((muts)=>{
+      for(const m of muts){
+        if (m.addedNodes && m.addedNodes.length){
+          m.addedNodes.forEach(n=>{
+            if(n.nodeType === 1){ // Element
+              if(n.classList.contains('topic-row')) attachQuizzesForRow(n);
+              n.querySelectorAll?.('.topic-row').forEach(attachQuizzesForRow);
+            }
+          });
+        }
+      }
+    });
+    mo.observe(subjectsContainer, { childList:true, subtree:true });
+  })();
+  </script>
+</body>
+</html> -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Schedule</title>
+  <link rel="stylesheet" href="{% static 'topics/styles.css' %}">
+  <script src="{% static 'topics/app.js' %}" defer></script>
+  <style>
+    /* lightweight top bar styling */
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 20px; background:#0f172a; color:#fff;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar .brand { font-weight: 700; letter-spacing:.3px; }
+    .topbar .user { display:flex; gap:12px; align-items:center; }
+    .btn-logout {
+      background:#ef4444; color:#fff; border:none; padding:8px 12px;
+      border-radius:8px; cursor:pointer; font-weight:600;
+    }
+    .btn-logout:hover { background:#dc2626; }
+
+    /* Simple modal (no external deps) */
+    .modal {
+      position: fixed; inset: 0; display:none;
+      background: rgba(0,0,0,.6);
+      z-index: 9999; padding: 24px; overflow: auto;
+    }
+    .modal.show { display:block; }
+    .modal-dialog {
+      max-width: 800px; margin: 40px auto;
+    }
+    .modal-content {
+      background:#111827; color:#fff; border-radius:12px; overflow:hidden;
+      border: 1px solid #1f2937;
+    }
+    .modal-header, .modal-body {
+      padding: 16px 18px;
+    }
+    .modal-header {
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom: 1px solid #1f2937;
+    }
+    .btn-close {
+      appearance:none; border:none; background:transparent; cursor:pointer;
+      filter: invert(1);
+      width: 24px; height: 24px;
+    }
+    .btn {
+      border:none; border-radius:10px; padding:10px 14px; cursor:pointer;
+      font-weight:600;
+    }
+    .btn-primary { background:#2563eb; color:#fff; }
+    .btn-success { background:#16a34a; color:#fff; }
+    .btn-secondary { background:#374151; color:#fff; }
+    .pill { border-radius: 999px; padding:6px 12px; border:none; cursor:pointer; background:#1f2937; color:#fff; }
+    .pill:hover { background:#374151; }
+
+    .pq-question { margin: 0 0 12px 0; }
+    .pq-option {
+      display:block; padding:.5rem .65rem; margin:.35rem 0;
+      border:1px solid #1f2937; border-radius:8px; cursor:pointer;
+    }
+    .pq-meta { opacity:.7; font-size:.9rem; }
+    .tag-ok { color:#34d399; }
+    .tag-bad { color:#f87171; }
+
+    .calendar-card .legend .dot { margin-right: 2px; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">📚 Student Schedule</div>
+    <div class="user">
+      <span>
+        Welcome,
+        {{ request.user.student.full_name|default:request.user.username }}
+        {% if request.user.student.school_class %}
+          — Class {{ request.user.student.school_class.code }}
+        {% endif %}
+      </span>
+      <form action="{% url 'logout' %}" method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn-logout">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="page">
+    
+    <aside class="calendar-card">
+      <div class="calendar-header">
+        <button id="prevMonth" aria-label="Previous month">&#8592;</button>
+        <div>
+          <div class="day-label" id="dayCounter"></div>
+          <div class="month-label"><span id="monthName"></span> <span id="yearNum"></span></div>
+        </div>
+        <button id="nextMonth" aria-label="Next month">&#8594;</button>
+      </div>
+      <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Calendar"></div>
+      <div class="legend">
+        <span class="dot past"></span> past / today
+        <span class="dot future"></span> future (locked)
+        <span class="dot has-topic"></span> has topics
+      </div>
+    </aside>
+
+    
+    <main class="content">
+      <h1>Today's Class Schedule</h1>
+      <div id="dateDisplay" class="date-display"></div>
+      <div id="subjectsContainer" class="subjects"></div>
+    </main>
+  </div>
+
+
+  <template id="subjectCardTpl">
+    <section class="subject-card">
+      <div class="subject-header">
+        <div class="subject-name"></div>
+      </div>
+      <div class="subject-body">
+        <div class="topic-list"></div>
+      </div>
+    </section>
+  </template>
+
+
+  <template id="topicRowTpl">
+    <div class="topic-row">
+      <span class="topic-chip"></span>
+      <div class="actions">
+        <button class="pill overview">Overview</button>
+        <button class="pill deep-dive">Deep Dive</button>
+        <button class="pill pop-quiz"
+                title="Pop Quiz"
+                data-date=""
+                data-subject-id=""
+                data-topic-id="">
+          Pop Quiz
+        </button>
+      </div>
+    </div>
+  </template>
+
+
+  <div id="popQuizModal" class="modal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <div style="font-weight:700; font-size:1.05rem;">Pop Quiz</div>
+            <div id="pqHeader" class="pq-meta" style="display:none;">
+              <span id="pqTitle"></span> · Date: <span id="pqDate"></span>
+            </div>
+          </div>
+          <button type="button" class="btn-close" id="pqCloseBtn" aria-label="Close">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div id="pqLoader" style="display:none;">⏳ Loading quiz…</div>
+          <div id="pqError" style="display:none; color:#fca5a5; margin-bottom:8px;"></div>
+
+          <form id="pqForm" style="display:none;">
+            <div id="pqQuestions"></div>
+            <button type="submit" class="btn btn-success" style="margin-top:10px;">Submit Answers</button>
+          </form>
+
+          <div id="pqResult" style="display:none;">
+            <div style="font-weight:700; margin:6px 0;">Your Result</div>
+            <div id="pqScore" class="pq-meta" style="margin-bottom:10px;"></div>
+            <div id="pqReview"></div>
+            <div style="margin-top:12px;">
+              <button class="btn btn-secondary" id="pqCloseAfterResult">Close</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+  (function(){
+    // Delegated click from the subjects container
+    const subjectsContainer = document.getElementById('subjectsContainer');
+
+    // Modal elements
+    const modal     = document.getElementById('popQuizModal');
+    const closeBtn  = document.getElementById('pqCloseBtn');
+    const closeBtn2 = document.getElementById('pqCloseAfterResult');
+
+    const loader    = document.getElementById('pqLoader');
+    const errorBox  = document.getElementById('pqError');
+    const headerBox = document.getElementById('pqHeader');
+    const titleEl   = document.getElementById('pqTitle');
+    const dateEl    = document.getElementById('pqDate');
+    const form      = document.getElementById('pqForm');
+    const qWrap     = document.getElementById('pqQuestions');
+    const resultBox = document.getElementById('pqResult');
+    const scoreEl   = document.getElementById('pqScore');
+    const reviewEl  = document.getElementById('pqReview');
+
+    let currentSessionId = null;
+
+    function getCookie(name){
+      const m = document.cookie.match(new RegExp('(^|;)\\s*'+name+'=([^;]+)'));
+      return m ? decodeURIComponent(m[2]) : null;
+    }
+    function showModal(){ modal.classList.add('show'); modal.setAttribute('aria-hidden','false'); document.body.style.overflow='hidden'; }
+    function hideModal(){ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); document.body.style.overflow='auto'; }
+    function resetView(){
+      loader.style.display = 'none';
+      errorBox.style.display = 'none';
+      headerBox.style.display = 'none';
+      form.style.display = 'none';
+      resultBox.style.display = 'none';
+      qWrap.innerHTML = '';
+      titleEl.textContent = '';
+      dateEl.textContent = '';
+    }
+
+    async function fetchQuiz(dateStr, subjectId){
+      resetView();
+      loader.style.display = 'block';
+      try{
+        const url = new URL("{% url 'api-popquiz' %}", window.location.origin);
+        if (dateStr)    url.searchParams.set('date', dateStr);
+        if (subjectId)  url.searchParams.set('subject_id', subjectId);
+
+        const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json' }});
+        const data = await res.json();
+        if(!res.ok) throw new Error(data.detail || 'Failed to load quiz.');
+
+        // Header
+        currentSessionId  = data.session.id;
+        titleEl.textContent = data.session.title;
+        dateEl.textContent  = data.session.date;
+        headerBox.style.display = 'block';
+
+        // Questions
+        qWrap.innerHTML = data.questions.map(q => {
+          const opts = q.options.map(o => `
+            <label class="pq-option">
+              <input type="radio" name="q_${q.id}" value="${o.id}" style="margin-right:.5rem;">
+              ${o.text}
+            </label>
+          `).join('');
+          return `
+            <div class="pq-question" data-qid="${q.id}">
+              <div style="font-weight:600; margin-bottom:.35rem;">Q${q.sort_order}. ${q.text}</div>
+              ${opts}
+            </div>
+          `;
+        }).join('');
+
+        form.style.display = 'block';
+        loader.style.display = 'none';
+      }catch(err){
+        loader.style.display = 'none';
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      }
+    }
+
+    // Open on click of any .pop-quiz button inside subjects container
+    subjectsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pop-quiz');
+      if (!btn) return;
+
+      // Prefer attributes set by your app.js when rendering
+      const dateStr   = btn.getAttribute('data-date');         // e.g. "2025-10-04"
+      const subjectId = btn.getAttribute('data-subject-id');   // e.g. "2"
+      // Optional: topic id if you want to validate on server later
+      // const topicId   = btn.getAttribute('data-topic-id');
+
+      showModal();
+      fetchQuiz(dateStr, subjectId);
+    });
+
+    // Close handlers
+    closeBtn.addEventListener('click', hideModal);
+    if (closeBtn2) closeBtn2.addEventListener('click', hideModal);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal){ hideModal(); }});
+
+    // Submit answers
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+
+      const answers = [];
+      document.querySelectorAll('#pqQuestions .pq-question').forEach(q => {
+        const qid = parseInt(q.getAttribute('data-qid'), 10);
+        const checked = q.querySelector('input[type=radio]:checked');
+        if(checked){
+          answers.push({ question_id: qid, option_id: parseInt(checked.value, 10) });
+        }
+      });
+
+      if(!answers.length){
+        alert('Please select at least one answer.');
+        return;
+      }
+
+      loader.style.display = 'block';
+      form.style.display   = 'none';
+      errorBox.style.display = 'none';
+
+      try{
+        const res = await fetch("{% url 'api-popquiz-submit' %}", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken') || "{{ csrf_token }}",
+          },
+          body: JSON.stringify({ session_id: currentSessionId, answers })
+        });
+        const data = await res.json();
+
+        if(!res.ok) throw new Error(data.detail || 'Submit failed.');
+
+        loader.style.display = 'none';
+        resultBox.style.display = 'block';
+
+        scoreEl.innerHTML = `Score: <strong>${data.correct}/${data.total}</strong> (${data.score_percent}%)`;
+
+        reviewEl.innerHTML = data.results.map(r => `
+          <div style="border:1px solid #1f2937; border-radius:8px; padding:.75rem; margin:.5rem 0;">
+            <div style="font-weight:600; margin-bottom:.3rem;">Q${r.sort_order}. ${r.question}</div>
+            <div style="margin:.25rem 0;">
+              <span class="${r.is_correct ? 'tag-ok' : 'tag-bad'}">
+                ${r.is_correct ? '✔ Correct' : '✖ Incorrect'}
+              </span>
+            </div>
+            <div class="pq-meta">Your answer: ${r.chosen_text || '<em>not answered</em>'}</div>
+            <div class="pq-meta">Right answer: <strong>${r.correct_text}</strong></div>
+            ${r.explanation ? `<div style="opacity:.85; margin-top:.35rem;">💡 ${r.explanation}</div>` : ''}
+          </div>
+        `).join('');
+
+      }catch(err){
+        loader.style.display = 'none';
+        form.style.display   = 'block';
+        errorBox.textContent = err.message;
+        errorBox.style.display = 'block';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>
+ -->

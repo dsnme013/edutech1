@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Create Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;--card:#111827;--text:#e5e7eb;--muted:#9aa4b2;--border:#1f2937;--accent:#22d3ee;--accent2:#a78bfa;
+      --pill:#0b1220;--good:#34d399;--warn:#fbbf24;--bad:#ef4444;
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Segoe UI,Arial}
+    .wrap{max-width:1000px;margin:24px auto;padding:16px}
+    .title{font-weight:800;font-size:28px;margin-bottom:10px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0));border:1px solid var(--border);
+      border-radius:16px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.25); margin:12px 0;}
+    label{display:block;margin-bottom:6px;font-weight:600}
+    select,input[type=date],input[type=number]{width:100%;padding:10px;border-radius:10px;border:1px solid #223047;background:#0b1526;color:var(--text)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .btn{border:1px solid #1c2a44;background:linear-gradient(180deg,rgba(34,211,238,.16),rgba(167,139,250,.12));
+      color:#e6f6ff;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .muted{color:var(--muted)} .q{border:1px solid var(--border);border-radius:12px;padding:12px;margin:8px 0}
+    .opt{display:flex;gap:8px;align-items:center} .opt input{width:14px;height:14px}
+    .bar{display:flex;justify-content:space-between;align-items:center;margin:10px 0}
+    .chip{display:inline-block;padding:4px 10px;border-radius:999px;background:#0c1526;border:1px solid #163251;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">🧪 Create Quiz</div>
+
+    <section class="card">
+      <div class="grid">
+        <div>
+          <label>Class</label>
+          <select id="selClass"></select>
+        </div>
+        <div>
+          <label>Subject</label>
+          <select id="selSubject"></select>
+        </div>
+        <div>
+          <label>Mode</label>
+          <select id="selMode">
+            <option value="chapter">Chapter-wise</option>
+            <option value="topic">Topic-wise</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div id="chapWrap">
+          <label>Chapter</label>
+          <select id="selChapter"></select>
+        </div>
+        <div id="topicWrap" style="display:none">
+          <label>Topic</label>
+          <select id="selTopic"></select>
+        </div>
+        <div>
+          <label>Unlock Date</label>
+          <input type="date" id="unlockDate">
+        </div>
+      </div>
+
+      <div class="bar">
+        <div class="row">
+          <label>Title</label>
+          <input id="quizTitle" placeholder="Teacher Pop Quiz" style="min-width:320px;padding:10px;border-radius:10px;border:1px solid #223047;background:#0b1526;color:#fff">
+        </div>
+        <div class="row">
+          <label>Questions</label>
+          <input type="number" id="numQ" min="1" max="20" value="5" style="width:90px">
+          <button class="btn" id="btnGenerate">Generate</button>
+        </div>
+      </div>
+      <div class="muted" id="genStatus"></div>
+    </section>
+
+    <section class="card" id="resultsCard" style="display:none">
+      <div class="bar">
+        <div><span class="chip" id="selCount">0 selected</span></div>
+        <div class="row">
+          <button class="btn" id="btnSelectAll">Select All</button>
+          <button class="btn" id="btnPublish">Publish</button>
+        </div>
+      </div>
+      <div id="qWrap"></div>
+      <div class="muted" id="pubStatus"></div>
+    </section>
+  </div>
+
+  <script src="{% static 'teacher/quiz_create.js' %}" defer></script>
+</body>
+</html>
